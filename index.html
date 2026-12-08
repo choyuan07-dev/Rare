@@ -162,6 +162,20 @@ body.touch.nodrive #tui{display:none}
 #tC{right:calc(max(14px,env(safe-area-inset-right,0px)) + var(--u)*1.85);bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(--u)*1.65);width:calc(var(--u)*1.4);height:calc(var(--u)*1.4);font-size:calc(var(--u)*.34);background:rgba(120,90,255,.3)}
 #tD{right:calc(max(14px,env(safe-area-inset-right,0px)) + var(--u)*.2);bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(--u)*2.35);width:calc(var(--u)*1.4);height:calc(var(--u)*1.4);font-size:calc(var(--u)*.34);background:rgba(230,70,50,.35)}
 #tS{right:calc(max(14px,env(safe-area-inset-right,0px)) + var(--u)*1.55);bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(--u)*3.2);width:calc(var(--u)*.95);height:calc(var(--u)*.95);font-size:calc(var(--u)*.26);background:rgba(90,160,255,.3)}
+#ptHud{display:flex;flex-direction:column;gap:2px;margin-top:3px;max-width:150px}
+.pth{font-size:clamp(10px,1.8vmin,12px);color:#8dffa0;font-weight:700;text-shadow:0 1px 0 #000}
+.ptm{display:flex;align-items:center;gap:5px;font-size:clamp(10px,1.8vmin,12px);text-shadow:0 1px 0 #000}
+.ptm b{min-width:46px;max-width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ptm .bar{height:7px;flex:1;min-width:50px}
+#ptInv{position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;background:rgba(20,14,36,.92);border:2px solid #8dffa0;padding:8px 12px;color:#fff}
+#ptInv[hidden]{display:none}
+#ptInv .bigbtn{padding:4px 12px;font-size:15px}
+#jobrow{font-size:clamp(10px,1.9vmin,12px);font-weight:700;text-shadow:0 1px 0 #000;margin-top:2px}
+.tj{width:calc(var(--u)*1.2);height:calc(var(--u)*1.2);font-size:calc(var(--u)*.27);background:rgba(190,90,255,.32);border-color:#e0b0ff}
+.tj.cool{opacity:.5}
+#tJ1{right:calc(max(14px,env(safe-area-inset-right,0px)) + var(--u)*3.65);bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(--u)*1.75)}
+#tJ2{right:calc(max(14px,env(safe-area-inset-right,0px)) + var(--u)*3.9);bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(--u)*3.15)}
+#tJ3{right:calc(max(14px,env(safe-area-inset-right,0px)) + var(--u)*5.2);bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(--u)*2.0)}
 #rotate{display:none;position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);align-items:center;justify-content:center;flex-direction:column;gap:18px;text-align:center;font-size:22px;padding:24px}
 .rt-ico{width:46px;height:78px;border:4px solid var(--gold);border-radius:10px;animation:rt 2.4s ease-in-out infinite}
 @keyframes rt{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -201,8 +215,8 @@ body.nosub #subinfo{display:none}
 #tStick{border-width:3px;box-shadow:0 0 0 2px #000}
 #banner{text-shadow:0 4px 0 #6b3b00,4px 4px 0 #000,0 0 24px rgba(255,210,63,.5)}
 /* multiplayer */
-#bChat,#bEmo{display:none;font-size:11px;font-weight:700}
-body.inmp #bChat,body.inmp #bEmo{display:flex}
+#bChat,#bEmo,#bPty{display:none;font-size:11px;font-weight:700}
+body.inmp #bChat,body.inmp #bEmo,body.inmp #bPty{display:flex}
 #netSt{font-size:clamp(10px,1.9vmin,13px);color:#9fe8ff;text-shadow:0 1px 0 #000,0 0 6px #000}
 #netSt:empty{display:none}
 #netSt.failed{color:#ff9a8a}#netSt.connecting{color:#ffe08a}#netSt.off{color:#a99fc0}
@@ -242,17 +256,20 @@ body.touch #chatLog{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(
       <div class="bar big" id="hpb"><i></i><em id="hpN">40/40</em></div>
       <div class="bar big mp" id="mpb"><i></i><em id="mpN">20/20</em></div>
       <div class="bar" id="xpb"><i></i></div>
+      <div id="jobrow"></div>
+      <div id="ptHud"></div>
       <div id="subrow"><span id="subinfo"></span><small id="keyT"></small></div>
     </div>
     <div id="bossbar"><b id="bossN"></b><div class="bar"><i id="bossH"></i></div></div>
     <div id="hudR">
-      <div id="hudBtns"><button class="sq" id="bChat" aria-label="채팅">말</button><button class="sq" id="bEmo" aria-label="표정">표정</button><button class="sq" id="bSnd" aria-label="소리">♪</button><button class="sq" id="bMenu" aria-label="메뉴">☰</button></div>
+      <div id="hudBtns"><button class="sq" id="bChat" aria-label="채팅">말</button><button class="sq" id="bEmo" aria-label="표정">표정</button><button class="sq" id="bPty" aria-label="파티">파티</button><button class="sq" id="bSnd" aria-label="소리">♪</button><button class="sq" id="bMenu" aria-label="메뉴">☰</button></div>
       <div id="area"></div>
       <div id="qtrack"></div>
       <div id="qguide"></div>
       <div id="netSt"></div>
     </div>
   </div>
+  <div id="ptInv" hidden><span id="ptInvT"></span><button class="bigbtn" id="ptYes">수락</button><button class="bigbtn alt" id="ptNo">거절</button></div>
   <div id="chatLog"></div>
   <div id="emoBar" hidden></div>
   <div id="chatBar" hidden><input id="chatIn" type="text" maxlength="30" autocomplete="off" placeholder="말풍선으로 보낼 말 (30자)" aria-label="채팅 입력"><button class="bigbtn" id="chatGo">보내기</button></div>
@@ -305,6 +322,9 @@ body.touch #chatLog{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(
     <button class="tbtn" id="tC">베기</button>
     <button class="tbtn" id="tD">원거리</button>
     <button class="tbtn" id="tS">바꿈</button>
+    <button class="tbtn tj" id="tJ1" style="display:none"></button>
+    <button class="tbtn tj" id="tJ2" style="display:none"></button>
+    <button class="tbtn tj" id="tJ3" style="display:none"></button>
   </div>
   <div id="rotate"><div class="rt-ico"></div><div>가로로 돌리면<br>더 넓게 보여요</div><button class="bigbtn alt" id="rotOk" style="font-size:16px;padding:6px 18px">그냥 할게요</button></div>
   <div id="fade"></div>
@@ -331,7 +351,7 @@ var MEMSAVE=null;
 var held={}, edge={}, stick={x:0,y:0};
 var KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',
   KeyJ:'atk',KeyZ:'atk',Space:'atk',Enter:'atk',KeyK:'roll',KeyX:'roll',ShiftLeft:'roll',ShiftRight:'roll',
-  KeyL:'skill',KeyC:'skill',KeyI:'sub',KeyV:'sub',KeyQ:'swap',Tab:'swap',Escape:'menu',KeyP:'menu',KeyM:'menu',KeyH:'potion',KeyT:'track',KeyY:'chat',Digit1:'e1',Digit2:'e2',Digit3:'e3',Digit4:'e4',Digit5:'e5',Digit6:'e6'};
+  KeyL:'skill',KeyC:'skill',KeyI:'sub',KeyV:'sub',KeyQ:'swap',Tab:'swap',Escape:'menu',KeyP:'menu',KeyM:'menu',KeyH:'potion',KeyT:'track',KeyY:'chat',KeyR:'jk1',KeyF:'jk2',KeyG:'jk3',Digit1:'e1',Digit2:'e2',Digit3:'e3',Digit4:'e4',Digit5:'e5',Digit6:'e6'};
 function press(a){ if(!held[a]) edge[a]=true; held[a]=true; }
 function release(a){ held[a]=false; }
 function took(a){ if(edge[a]){ edge[a]=false; return true; } return false; }
@@ -722,13 +742,13 @@ var S=null;
 function eqItem(slot){ var id=S.eq[slot]; return id?ITEMS[id]:null; }
 function stats(){
   var w=eqItem('w')||{}, a=eqItem('a')||{}, x=eqItem('x')||{};
-  return {
+  return jobMod({
     maxhp:40+12*(S.lv-1)+(x.hp||0),
     maxmp:20+4*(S.lv-1)+(x.mp||0),
     atk:2+S.lv*1.6+(w.atk||0)+(x.atk||0),
     def:(a.def||0)+Math.floor(S.lv/3),
     spd:1+(x.spd||0)
-  };
+  });
 }
 function newSave(){
   return {v:1,lv:1,exp:0,hp:40,mp:20,coins:0,inv:{w_stick:1,a_tee:1,potionS:2},eq:{w:'w_stick',a:'a_tee',x:null,sub:null},flags:{},kills:{},map:'home',tx:6,ty:6,face:0,time:0,deaths:0};
@@ -780,7 +800,7 @@ function getO(m,x,y){ return inb(m,x,y)?m.o[y*m.w+x]:1; }
 function tpx(tx,ty){ return {x:(tx+0.5)*T,y:(ty+0.5)*T+5}; }
 function computeSolid(m){
   var n=m.w*m.h; m.s=new Uint8Array(n);
-  for(var i=0;i<n;i++){ var o=m.o[i]; m.s[i]=((o&&!NONSOLID[o])||m.g[i]===WATER||m.g[i]===BLACK||m.g[i]===0)?1:0; }
+  for(var i=0;i<n;i++){ var o=m.o[i]; m.s[i]=((o&&!NONSOLID[o])||m.g[i]===WATER||m.g[i]===BLACK||m.g[i]===LAVAG||m.g[i]===0)?1:0; }
   m.props.forEach(function(p){ for(var y=0;y<p.h;y++) for(var x=0;x<p.w;x++){ if(y===p.h-1&&x>=p.doorOff&&x<p.doorOff+p.doorW&&!p.lockedDoor) continue; var ix=(p.y+y)*m.w+p.x+x; if(ix>=0&&ix<n) m.s[ix]=1; } });
 }
 function room(m,x,y,w,h,fl,wall){ fillG(m,x,y,w,h,fl); fillO(m,x,y,w,h,wall); fillO(m,x+1,y+1,w-2,h-2,0); }
@@ -1059,7 +1079,7 @@ function buildMap(id){
   }
   if(id==='town') townPortals(m);
   if(id==='tower'&&f.mem) m.name='시련의 기억';
-  computeSolid(m); return m;
+  computeSolid(m); jobPlaceMasters(m); return m;
 }
 /* ===== world: runtime state, collision, camera, drawing ===== */
 var G={mode:'title',m:null,ents:[],bullets:[],zones:[],parts:[],texts:[],picks:[],cam:{x:0,y:0},shake:0,boss:null,t:0,flash:0,areaT:0,trans:false,pend:null};
@@ -1243,7 +1263,7 @@ function render(){
   m.npcs.forEach(function(n){ list.push({y:n.y,f:function(){ shadow(n.x-camx,n.y-1-camy,5,2); var s=SPR[n.k]; if(s) drawSprite(s[n.face][0],n.x,n.y,false); else if(MSPR[n.k]) drawSprite(MSPR[n.k][Math.floor(G.t*2)&1],n.x,n.y,false); }}); });
   G.ents.forEach(function(e){ list.push({y:e.y,f:function(){ drawEnemy(e); }}); });
   G.picks.forEach(function(p){ list.push({y:p.y+1,f:function(){ drawPick(p); }}); });
-  list.push({y:P.y,f:drawPlayer}); netRenderList(list,camx,camy);
+  list.push({y:P.y,f:drawPlayer}); netRenderList(list,camx,camy); jobRenderList(list,camx,camy);
   list.sort(function(a,b){ return a.y-b.y; }); for(var li=0;li<list.length;li++) list[li].f();
   drawEffects();
   /* prompt bubble */
@@ -1300,7 +1320,7 @@ function drawPlayer(){
   shadow(P.x-camx,P.y-1-camy,5,2);
   var fr=P.mv?[1,0,2,0][Math.floor(P.anim*9)&3]:0, img=jongSprite(S.eq.a||'a_tee',P.dir,fr);
   if(P.roll>0){ var prog=1-P.roll/0.3; bg.save(); bg.translate(Math.round(P.x-camx),Math.round(P.y-8-camy)); bg.rotate(prog*TAU*(P.rdx>=0?1:-1)); bg.drawImage(img,-8,-8); bg.restore(); }
-  else drawSprite(img,P.x,P.y,false,P.flash>0);
+  else drawSprite(img,P.x,P.y,false,P.flash>0,P.stealth>0?0.38:1);
 }
 function drawEffects(){
   var camx=G.cam.x, camy=G.cam.y, cx=P.x-camx, cy=P.y-6-camy;
@@ -1320,6 +1340,8 @@ function drawEffects(){
     else if(b.kind==='snow'){ bg.fillStyle='#4a78c8'; bg.beginPath(); bg.arc(bx,by,b.r+1,0,TAU); bg.fill(); bg.fillStyle='#eaf6ff'; bg.beginPath(); bg.arc(bx,by,b.r-0.5,0,TAU); bg.fill(); bg.fillStyle='#fff'; bg.fillRect(bx-1,by-1,2,1); }
     else if(b.kind==='sand'){ bg.fillStyle='#6a4a18'; bg.beginPath(); bg.arc(bx,by,b.r+1,0,TAU); bg.fill(); bg.fillStyle='#f0c860'; bg.beginPath(); bg.arc(bx,by,b.r-0.5,0,TAU); bg.fill(); bg.fillStyle='#fff3b8'; bg.fillRect(bx-1,by-1,2,1); }
     else if(b.kind==='spine'){ var sa=Math.atan2(b.vy,b.vx); bg.strokeStyle='#1a4a1a'; bg.lineWidth=3; bg.beginPath(); bg.moveTo(bx-Math.cos(sa)*3,by-Math.sin(sa)*3); bg.lineTo(bx+Math.cos(sa)*3,by+Math.sin(sa)*3); bg.stroke(); bg.strokeStyle='#e8f4c8'; bg.lineWidth=1; bg.stroke(); }
+    else if(b.kind==='fire'){ bg.fillStyle='rgba(255,120,30,0.5)'; bg.beginPath(); bg.arc(bx,by,b.r+2.5,0,TAU); bg.fill(); bg.fillStyle='#ff8a2a'; bg.beginPath(); bg.arc(bx,by,b.r+0.5,0,TAU); bg.fill(); bg.fillStyle='#ffe38a'; bg.fillRect(bx-1,by-1,2,2); }
+    else if(b.kind==='bone'){ var ba=Math.atan2(b.vy,b.vx); bg.strokeStyle='#e8e4f4'; bg.lineWidth=2; bg.beginPath(); bg.moveTo(bx-Math.cos(ba)*3,by-Math.sin(ba)*3); bg.lineTo(bx+Math.cos(ba)*3,by+Math.sin(ba)*3); bg.stroke(); bg.fillStyle='#c070ff'; bg.fillRect(bx-1,by-1,2,2); }
     else if(b.kind==='dark'){ bg.fillStyle='#1a0030'; bg.beginPath(); bg.arc(bx,by,b.r+1,0,TAU); bg.fill(); bg.fillStyle='#c040ff'; bg.beginPath(); bg.arc(bx,by,b.r-1,0,TAU); bg.fill(); bg.fillStyle='#fff'; bg.fillRect(bx-1,by-1,2,2); }
     else { bg.fillStyle='#ff6a3a'; bg.beginPath(); bg.arc(bx,by,b.r,0,TAU); bg.fill(); bg.fillStyle='#fff3b0'; bg.fillRect(bx-1,by-1,2,2); }
   });
@@ -1335,13 +1357,13 @@ function mkEnemy(k,x,y){
 }
 function ec(e){ var d=EN[e.k]; return {x:e.x,y:e.y-(d.h?d.h*0.4:Math.min(8,d.r+2))}; }
 function hbox(e){ var d=EN[e.k]; return {w:Math.max(3,d.r-1),h:Math.max(3,Math.min(d.r,9)-1)}; }
-function calcDmg(mult){ var st=stats(), dmg=st.atk*mult*(0.9+R()*0.2), crit=R()<0.1; if(crit) dmg*=1.6; return {v:dmg,crit:crit}; }
+function calcDmg(mult){ var st=stats(), dmg=st.atk*mult*(0.9+R()*0.2), crit=R()<0.1; if(crit) dmg*=1.6; if(P.stealthBoost){ dmg*=2.5; crit=true; P.stealthBoost=false; P.stealth=0; } return {v:dmg,crit:crit}; }
 function playerCenter(){ return {x:P.x,y:P.y-5}; }
 
 /* ----- hurting things ----- */
 function hurtEnemy(e,dmg,fx,fy,kb,crit){
   if(e.dead||e.invT>0) return; if(e.remote){ syHit(e,dmg,fx,fy,kb,crit); return; } var d=EN[e.k];
-  if(e.st==='stun') dmg*=1.5; if(e.k==='teacher'&&e.fade!==undefined&&e.fade<0.6) return;
+  if(e.st==='stun') dmg*=1.5; if(SY.on&&!d.boss&&!e.minion) dmg/=syMobMul(); if(e.k==='teacher'&&e.fade!==undefined&&e.fade<0.6) return;
   dmg=Math.max(1,Math.round(dmg)); e.hp-=dmg; e.fl=0.09; e.aggro=true;
   var a=Math.atan2(e.y-fy,e.x-fx), k=(kb||0)*(1-(d.kb||0)); e.kx+=Math.cos(a)*k; e.ky+=Math.sin(a)*k;
   var c=ec(e); addText(e.x+(R()-.5)*6,c.y-(d.h?d.h*0.45:10),dmg,crit?'#ffe066':'#ffffff'); sfx(crit?'crit':'hit'); burst(c.x,c.y,crit?7:4,crit?'#ffe066':'#fff',50,0.3);
@@ -1377,7 +1399,7 @@ function killEnemy(e){
 function giveKill(k,x,y){
   var d=EN[k], me=G.pReal||P;
   if(SY.on&&!d.boss&&(P.dead||dist(x,y,me.x,me.y)>SY.rewardRange)) return;
-  S.kills[k]=(S.kills[k]||0)+1; gainExp(d.exp);
+  S.kills[k]=(S.kills[k]||0)+1; gainExp(Math.round(d.exp*partyBonus())); jobKill(!!d.boss);
   var coin=d.coin?ri(d.coin[0],d.coin[1]):0; if(coin>0) dropCoins(x,y,coin);
   (d.drop||[]).forEach(function(dr){ if(R()<dr[1]){ if(dr[0]==='heart') spawnPick('heart',x,y,0); else spawnPick('item',x,y,1,dr[0]); } });
 }
@@ -1389,7 +1411,7 @@ function startRoll(mv){
   P.rdx=x/l; P.rdy=y/l; P.roll=0.3; P.inv=Math.max(P.inv,0.34); P.cdRoll=0.62; P.swing=0; sfx('roll'); burst(P.x,P.y-1,5,'#cbbba0',30,0.3);
 }
 function doAttack(){
-  if(P.cd>0||P.swing>0||P.roll>0) return; P.swing=P.swingMax=0.2; P.cd=0.3; P.hit={}; sfx('swing');
+  if(P.cd>0||P.swing>0||P.roll>0) return; var fs=jobId()==='fight'; P.swing=P.swingMax=fs?0.15:0.2; P.cd=fs?0.21:0.3; P.hit={}; sfx('swing');
 }
 function doSpin(){
   var st=stats(); if(P.spin>0||P.cdSkill>0||P.roll>0||P.dead) return; if(S.mp<8){ sfx('nope'); toast('MP가 부족해요'); return; }
@@ -1447,6 +1469,7 @@ function updatePlayer(dt){
     else if(held.atk&&!G.prompt) doAttack();
     if(took('roll')&&P.cdRoll<=0) startRoll(mv);
     if(took('skill')) doSpin();
+    if(took('jk1')) jobSkill(0); if(took('jk2')) jobSkill(1); if(took('jk3')) jobSkill(2);
     if(held.sub&&G.mode==='play') doSub();
     if(took('swap')) swapSub();
     if(took('potion')) quickPotion();
@@ -1508,7 +1531,7 @@ function updateEnemy0(e,dt){
   if(d.boss&&e.k!=='rbclone'){ bossAI(e,dt); return; }
   var dx=P.x-e.x, dy=P.y-e.y, L=Math.hypot(dx,dy)||1; e.mv=0;
   var safeP=inSafe(P.x,P.y)||(!e.minion&&foreignZone(e.k,P.x,P.y));
-  if(!e.aggro&&L<DIFF.aggro&&!safeP) e.aggro=true;
+  if(!e.aggro&&L<DIFF.aggro&&!safeP&&!(P.stealth>0)) e.aggro=true;
   if(e.aggro&&(L>230||safeP)&&!d.boss) e.aggro=false;
   if(e.stun>0){ e.stun-=dt; return; }
   if(!e.aggro){ wander(e,dt,d.spd); }
@@ -1544,7 +1567,9 @@ function updateEnemy0(e,dt){
   var q=ec(e), pc2=playerCenter(); if(dist(q.x,q.y,pc2.x,pc2.y)<e.r+4.5){ var mult=(e.st==='dash'&&d.ai!=='hop')?1.4:1; hurtPlayer(d.atk*mult,e.x,e.y,120); }
 }
 function updateEnemies(dt){
-  for(var i=G.ents.length-1;i>=0;i--){ var e=G.ents[i]; if(e.dead){ G.ents.splice(i,1); continue; } updateEnemy(e,dt); }
+  for(var i=G.ents.length-1;i>=0;i--){ var e=G.ents[i]; if(e.dead){ G.ents.splice(i,1); continue; }
+    if(G.m.huge&&!e.remote&&!e.aggro&&!e.minion&&!EN[e.k].boss&&dist(e.x,e.y,P.x,P.y)>420&&!syNear(e.x,e.y,420)) continue; /* a very big land: far, calm monsters sleep */
+    updateEnemy(e,dt); }
   var n=G.ents.length; for(var a=0;a<n;a++){ var A=G.ents[a]; if(A.dead||A.remote||EN[A.k].boss) continue; for(var b=a+1;b<n;b++){ var B=G.ents[b]; if(B.dead||B.remote||EN[B.k].boss) continue; var dx=B.x-A.x, dy=B.y-A.y, L=dx*dx+dy*dy; if(L<100&&L>0.01){ L=Math.sqrt(L); var push=(10-L)*0.25; var hb=hbox(A); moveBox(A,-dx/L*push,-dy/L*push,hb.w,hb.h,EN[A.k].fly,false); moveBox(B,dx/L*push,dy/L*push,hb.w,hb.h,EN[B.k].fly,false); } } }
 }
 
@@ -1650,6 +1675,7 @@ function bossAI(e,dt){
     tc(1); break; }
   case 'yeti': yetiAI(e,dt,dx,dy,L,hb,pc,c,d,tc); break;
   case 'pharaoh': pharaohAI(e,dt,dx,dy,L,hb,pc,c,d,tc); break;
+  case 'drake': drakeAI(e,dt,dx,dy,L,hb,pc,c,d,tc); break;
   case 'curse': {
     var ph=e.hp>e.mhp*0.66?1:e.hp>e.mhp*0.33?2:3; if(!e.cx){ e.cx=e.x; e.cy=e.y; }
     if(ph>e.ph){ e.ph=ph; sfx('bossIn'); G.shake=6; G.flash=0.4; var A2=arenaPos(); if(ph===2){ summon('smiler',e.x-40,e.y+30); summon('smiler',e.x+40,e.y+30); } if(ph===3){ summon('eye',e.x-50,e.y+20); summon('eye',e.x+50,e.y+20); } toast(ph===2?'저주가 더 짙어진다…':'저주가 폭주한다!'); }
@@ -1675,6 +1701,7 @@ function refreshHud(light){
   var subs=subOwned(); if(S.eq.sub&&count(S.eq.sub)<1) S.eq.sub=null; if(!S.eq.sub&&subs.length) S.eq.sub=subs[0];
   $('qguide').textContent=guideLine();
   document.body.classList.toggle('nosub',!S.eq.sub); document.body.classList.toggle('nosw',subs.length<2);
+  jobHud();
   if(light) return;
   var sub=S.eq.sub; $('subinfo').innerHTML='';
   if(sub){ var im=new Image(); im.src=iconFor(sub); $('subinfo').appendChild(im); var sp=document.createElement('span'); sp.textContent=ITEMS[sub].n+(sub==='rpg'?' x'+count('rocket'):''); $('subinfo').appendChild(sp);
@@ -1808,7 +1835,7 @@ function equipItem(id){
 
 /* ---------- menu ---------- */
 var menuTab='stat', quitArm=false;
-var TABS=[['stat','상태'],['bag','가방'],['quest','퀘스트'],['opt','설정']];
+var TABS=[['stat','상태'],['job','직업'],['party','파티'],['bag','가방'],['quest','퀘스트'],['opt','설정']];
 function openMenu(){ if(G.mode!=='play') return; G.mode='menu'; $('menu').hidden=false; sfx('sel'); renderMenu(); }
 function closeMenu(){ $('menu').hidden=true; if(G.mode==='menu') G.mode='play'; clearEdges(); held.atk=false; sfx('sel'); refreshHud(); }
 function slotBox(label,id){ var d=el('div','slot'); var im=new Image(); if(id){ im.src=iconFor(id); d.appendChild(im); } else { var e=el('div'); e.style.height='28px'; d.appendChild(e); } d.appendChild(el('small',null,label)); d.appendChild(el('span',null,id?ITEMS[id].n:'없음')); return d; }
@@ -1843,6 +1870,8 @@ function renderMenu(){
     questList().forEach(function(q){ var c=el('div','qcard'+(q.done?' done':'')); var h=el('h4',null,(q.done?'✔ ':'')+q.t); if(q.id&&!q.done&&q.id===trk) h.appendChild(el('span','tag','화살표 안내 중')); c.appendChild(h); var p=el('div',null,q.d); p.style.whiteSpace='pre-line'; c.appendChild(p);
       if(q.id&&!q.done&&multi&&q.id!==trk){ c.style.cursor='pointer'; c.appendChild(el('div','hint','눌러서 이 퀘스트로 화살표 안내받기')); c.addEventListener('click',function(){ S.track=q.id; sfx('sel'); renderMenu(); }); }
       body.appendChild(c); });
+  } else if(menuTab==='job'){ renderJobTab(body);
+  } else if(menuTab==='party'){ renderPartyTab(body);
   } else {
     var b1=el('button','bigbtn alt','소리: '+(soundOn?'켜짐':'꺼짐')); b1.addEventListener('click',function(){ setSound(!soundOn); renderMenu(); }); body.appendChild(b1);
     var b2=el('button','bigbtn alt','지금 저장하기'); b2.addEventListener('click',function(){ saveGame(); }); body.appendChild(b2);
@@ -1939,7 +1968,7 @@ function bindUi(){
   var isTouch=window.__FORCE_TOUCH||('ontouchstart' in window)||(navigator.maxTouchPoints>0)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
   if(isTouch) document.body.classList.add('touch');
   window.addEventListener('touchstart',function(){ document.body.classList.add('touch'); },{passive:true,once:true});
-  [['tA','atk'],['tB','roll'],['tC','skill'],['tD','sub'],['tS','swap']].forEach(function(p){
+  [['tA','atk'],['tB','roll'],['tC','skill'],['tD','sub'],['tS','swap'],['tJ1','jk1'],['tJ2','jk2'],['tJ3','jk3']].forEach(function(p){
     var b=$(p[0]); b.addEventListener('pointerdown',function(e){ e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} b.classList.add('on'); press(p[1]); audioInit(); });
     var up=function(e){ b.classList.remove('on'); release(p[1]); }; b.addEventListener('pointerup',up); b.addEventListener('pointercancel',up); b.addEventListener('lostpointercapture',up);
     b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
@@ -1951,6 +1980,9 @@ function bindUi(){
   var sup=function(e){ if(e.pointerId!==pid) return; pid=null; stick.x=0; stick.y=0; knob.style.transform=''; }; st.addEventListener('pointerup',sup); st.addEventListener('pointercancel',sup);
   $('dlg').addEventListener('click',function(){ if(G.mode==='dialog') advanceDialog(); });
   $('bChat').addEventListener('click',function(){ if(G.mode==='play') openChat(); else if(G.mode==='chat') closeChat(); });
+  $('bPty').addEventListener('click',function(){ ptOpenTab(); });
+  $('ptYes').addEventListener('click',function(){ ptAccept(); });
+  $('ptNo').addEventListener('click',function(){ ptDecline(); });
   $('bEmo').addEventListener('click',function(){ if(G.mode==='play'&&G.m&&G.m.mp){ var eb=$('emoBar'); eb.hidden=!eb.hidden; } });
   $('chatGo').addEventListener('click',sendChat);
   $('chatIn').addEventListener('keydown',function(e){ if(e.isComposing) return; if(e.key==='Enter'){ e.preventDefault(); sendChat(); } else if(e.key==='Escape'){ e.preventDefault(); closeChat(); } });
@@ -1970,6 +2002,7 @@ function bindUi(){
   document.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 }
 /* ===== difficulty: one place to tune how hard the game is ===== */
+var BUILD='r14';
 var DIFF={
   hpMin:1.25, hpMax:1.45,   /* ordinary monsters: weak ones get the small number, strong ones the big one */
   atk:1.25,                 /* ordinary monster damage */
@@ -2004,6 +2037,244 @@ function applyDifficulty(){
     if(it.price>0) it.price=Math.max(1,Math.round(it.price*DIFF.price/5)*5);
   }
 }
+/* ===== 전직: 직업 5종, 마스터리, 고유스킬, 칭호 =====
+   Hidden masters (see 63_jobmasters.js) turn a beginner into a 외톨이 / 검사 / 네크로맨서 / 마법사 / 격투가.
+   Every kill and every skill use raises the class mastery (1~5). Mastery unlocks skills (keys R F G, touch buttons) and titles. */
+var JOB_LV=6, JOB_SWITCH=500, MS_NEED=[0,15,50,120,250];
+var JOBS={
+  loner:{n:'외톨이',col:'#b8b8d8',master:'그림자 노인',tag:'혼자일 때 가장 강한 사냥꾼',
+    info:'파티나 멀티 친구 없이 혼자일 때 공격력 +15%~+27%, 방어 +3 이상. 누군가와 함께면 공격력이 8% 줄어요.',
+    skills:[{n:'은신',ml:1,mp:8,cd:7,d:'4초간 몬스터가 눈치채지 못해요. 은신 중 첫 공격은 2.5배!'},
+            {n:'고독한 일격',ml:3,mp:14,cd:5,d:'앞의 한 명에게 3.5배. 체력이 35% 아래면 6배!'},
+            {n:'그림자 무도',ml:5,mp:28,cd:11,d:'가까운 적 최대 5명 사이를 순간이동하며 벤다.'}],
+    titles:['그림자 견습','혼자가 편한 사람','고독한 사냥꾼','밤의 단독자','전설의 외톨이']},
+  sword:{n:'검사',col:'#9ad0ff',master:'검객 무명',tag:'검 하나로 길을 여는 사람',
+    info:'공격력 +14%~+22%, 방어 +2 이상. 무기를 가리지 않고 검기를 날려요.',
+    skills:[{n:'검기',ml:1,mp:6,cd:1.2,d:'앞으로 검기를 날려 길게 벤다. (2배)'},
+            {n:'일섬',ml:3,mp:12,cd:3.5,d:'순식간에 앞으로 돌진하며 지나간 적을 모두 벤다. 돌진 중 무적.'},
+            {n:'천검 난무',ml:5,mp:26,cd:10,d:'1.2초 동안 주변을 6번 휩쓴다.'}],
+    titles:['검 든 초심자','칼바람','이름난 검객','검의 달인','검성']},
+  necro:{n:'네크로맨서',col:'#c070ff',master:'뼈 부인',tag:'죽음을 부리는 마법사',
+    info:'MP +20%, 마스터리마다 공격력 +2%. 해골 하수인과 생명 흡수로 싸워요.',
+    skills:[{n:'생명 흡수',ml:1,mp:8,cd:1.6,d:'가까운 적의 생명을 빨아 2.2배 피해, 최대 HP의 6% 회복.'},
+            {n:'해골 소환',ml:3,mp:16,cd:12,d:'해골 영혼 2마리가 14초 동안 따라다니며 뼈를 쏜다.'},
+            {n:'죽음의 파동',ml:5,mp:28,cd:10,d:'넓은 범위에 3.2배, HP 8% 회복, 해골 시간 연장.'}],
+    titles:['뼈 수집가','속삭이는 자','해골의 주인','죽음의 지휘자','불사의 군주']},
+  mage:{n:'마법사',col:'#ff9a5a',master:'별 할멈',tag:'원소를 다루는 지혜로운 사람',
+    info:'MP +35%~+55%, MP가 더 빨리 차요. 기본 공격은 조금 약하지만 마법이 강해요.',
+    skills:[{n:'파이어볼',ml:1,mp:8,cd:0.9,d:'불덩이를 날려 폭발시킨다. (2배, 범위)'},
+            {n:'얼음 파동',ml:3,mp:14,cd:5,d:'주변을 얼려 1.6배 피해, 일반 몬스터는 얼어붙는다.'},
+            {n:'메테오',ml:5,mp:30,cd:10,d:'잠시 뒤 하늘에서 운석이 떨어져 6배 피해.'}],
+    titles:['마법 견습생','불꽃의 아이','원소술사','대마법사','별의 현자']},
+  fight:{n:'격투가',col:'#ff7a7a',master:'권왕 노인',tag:'맨주먹의 투사',
+    info:'HP +18%~+30%, 이동 속도 +5%~+9%, 기본 공격이 훨씬 빨라요.',
+    skills:[{n:'연타',ml:1,mp:5,cd:1.0,d:'앞에 주먹을 4번 연속으로 꽂는다.'},
+            {n:'승룡권',ml:3,mp:12,cd:4,d:'강력한 어퍼컷. 3배 피해와 기절.'},
+            {n:'기합 폭발',ml:5,mp:24,cd:9,d:'기합으로 주변을 날린다. 3.5배, HP 15% 회복, 적 탄 제거.'}],
+    titles:['주먹 견습','맨손의 투사','불꽃 주먹','격투의 달인','권왕']}
+};
+var JOB_ORDER=['loner','sword','necro','mage','fight'];
+var JOB_KEYS=['R','F','G'];
+
+function JB(){ if(!S.job) S.job={id:null,ms:{},ti:null}; if(!S.job.ms) S.job.ms={}; return S.job; }
+function jobId(){ return (S&&S.job&&S.job.id&&JOBS[S.job.id])?S.job.id:null; }
+function jobDef(){ var id=jobId(); return id?JOBS[id]:null; }
+function msXp(id){ return (S.job&&S.job.ms&&S.job.ms[id])||0; }
+function msLv(id){ var x=msXp(id), l=1; for(var i=1;i<MS_NEED.length;i++) if(x>=MS_NEED[i]) l=i+1; return l; }
+function jobAlone(){ return !(G.netOn&&Net.count()>0)&&!(typeof partySize==='function'&&partySize()>1); }
+function jobTitle(){ var t=S&&S.job&&S.job.ti; if(!t||!JOBS[t[0]]) return ''; var i=t[1]; return (i<msLv(t[0]))?JOBS[t[0]].titles[i]:''; }
+/* class bonuses, called from stats() */
+function jobMod(st){
+  var id=jobId(); if(!id) return st; var ml=msLv(id);
+  if(id==='sword'){ st.atk*=1.12+0.02*ml; st.def+=1+ml; }
+  else if(id==='mage'){ st.maxmp=Math.round(st.maxmp*(1.30+0.05*ml)); st.atk*=0.92; }
+  else if(id==='fight'){ st.maxhp=Math.round(st.maxhp*(1.15+0.03*ml)); st.spd+=0.04+0.01*ml; }
+  else if(id==='necro'){ st.maxmp=Math.round(st.maxmp*1.2); st.atk*=1+0.02*ml; }
+  else if(id==='loner'){ if(jobAlone()){ st.atk*=1.15+0.024*ml; st.def+=2+ml; st.maxhp=Math.round(st.maxhp*1.06); } else st.atk*=0.92; }
+  return st;
+}
+function masteryGain(n){
+  var id=jobId(); if(!id||!n) return; var J=JB(), before=msLv(id); J.ms[id]=(J.ms[id]||0)+n; var after=msLv(id);
+  if(after>before){
+    var D=JOBS[id], nw=D.skills.filter(function(s){ return s.ml>before&&s.ml<=after; });
+    banner(D.n+' 마스터리 '+after,'칭호 「'+D.titles[after-1]+'」'+(nw.length?' · 새 스킬 '+nw[0].n:''));
+    toast('마스터리 '+after+'! 칭호 「'+D.titles[after-1]+'」를 얻었어요'+(nw.length?' · 새 스킬 「'+nw[0].n+'」':''),4200); sfx('lvup');
+    J.ti=[id,after-1];
+    var st=stats(); S.hp=Math.min(st.maxhp,S.hp+st.maxhp*0.3); refreshHud();
+  }
+}
+function jobKill(boss){ if(jobId()) masteryGain(boss?10:1); }
+function jobAdvance(id){
+  var J=JB(), first=!J.id; J.id=id; if(!J.ms[id]) J.ms[id]=0; var D=JOBS[id]; J.ti=[id,msLv(id)-1];
+  G.flash=0.4; sfx('lvup'); banner(D.n+'(으)로 전직!',D.tag); toast(first?'전직했어요! R·F·G 키(또는 화면의 직업 버튼)로 고유스킬을 써요':'직업을 '+D.n+'(으)로 바꿨어요',4200);
+  var st=stats(); S.hp=Math.min(S.hp,st.maxhp); refreshHud();
+}
+/* ---- the hidden master's conversation ---- */
+function jobMasterTalk(id){
+  var D=JOBS[id], N=D.master+': ', mine=jobId()===id, known=!!(S.job&&S.job.ms&&S.job.ms[id]!==undefined), cur=jobId();
+  S.flags['jm_'+id]=1;
+  if(S.lv<JOB_LV) return [N+'오오, 이런 곳까지 찾아오다니… 눈썰미가 좋구나.',N+'하지만 아직 너무 어리다. 레벨 '+JOB_LV+'이 되면 다시 오거라. (지금 Lv '+S.lv+')'];
+  if(mine) return [N+'수련은 잘 되고 있느냐? 지금 '+D.n+' 마스터리 '+msLv(id)+'이다.',N+'적을 쓰러뜨리고 기술을 쓸수록 더 강해진다. 메뉴의 「직업」에서 칭호도 골라 보거라.'];
+  var cost=cur?JOB_SWITCH:0, lines=[N+'…나를 찾아냈구나. 숨어 지내는 보람이 있군.',N+'나는 「'+D.n+'」의 길을 가르친다. '+D.tag+'.',N+D.info];
+  if(known) lines.push(N+'전에 배운 마스터리는 그대로 남아 있단다.');
+  return lines.concat([{ask:[[cost?D.n+'(으)로 전직 ('+cost+'원)':D.n+'(으)로 전직',function(){
+      if(S.coins<cost) return [N+'수업료가 모자라구나. '+cost+'원이 필요하단다.'];
+      S.coins-=cost; return [{fn:function(){ jobAdvance(id); }},N+'좋다! 오늘부터 너는 '+D.n+'이다. 길을 잃지 말거라.'];
+    }],['아직 고민할래요',[N+'서두를 것 없다. 마음이 정해지면 다시 오거라.']]]}]);
+}
+
+/* ---- skills ---- */
+function jobLater(t,fn){ (P.jq=P.jq||[]).push({t:t,fn:fn}); }
+function jobAim(c,range){
+  var d=DIRV[P.dir], gx=d.x, gy=d.y, tg=null, bd=range||150;
+  G.ents.forEach(function(e){ if(e.dead) return; var q=ec(e), dd=dist(q.x,q.y,c.x,c.y); if(dd<bd&&lineClear(c.x,c.y,q.x,q.y)){ bd=dd; tg=e; } });
+  if(tg){ var q=ec(tg), ax=q.x-c.x, ay=q.y-c.y, L=Math.hypot(ax,ay)||1; gx=ax/L; gy=ay/L; P.dir=Math.abs(gx)>Math.abs(gy)?(gx<0?1:2):(gy<0?3:0); }
+  return {x:gx,y:gy,t:tg};
+}
+function jobAoe(x,y,r,mult,kb,fn){
+  var n=0; G.ents.slice().forEach(function(e){ if(e.dead) return; var q=ec(e), L=dist(q.x,q.y,x,y); if(L-e.r<r){ var dm=calcDmg(mult); hurtEnemy(e,dm.v,x,y,kb===undefined?130:kb,dm.crit); if(fn&&!e.dead) fn(e); n++; } }); return n;
+}
+function jobRing(x,y,r,col,n){ for(var i=0;i<n;i++){ var a=i/n*TAU; addPart(x+Math.cos(a)*r,y+Math.sin(a)*r,Math.cos(a)*34,Math.sin(a)*34,0.38,col,2,0); } }
+function jobFreeze(e,t){ if(EN[e.k].boss) return; e.stun=t; e.frozen=t; if(e.remote) syFx(e); }
+function jobHeal(frac){ var st=stats(); S.hp=Math.min(st.maxhp,S.hp+st.maxhp*frac); addText(P.x,P.y-24,'+'+Math.round(st.maxhp*frac),'#7dff9a'); refreshHud(); }
+/* everything an enemy in a box in front of us (length len, width w) */
+function jobBox(c,a,len,w,mult,kb){
+  var n=0; G.ents.slice().forEach(function(e){ if(e.dead) return; var q=ec(e), dx=q.x-c.x, dy=q.y-c.y, f=dx*a.x+dy*a.y, s=Math.abs(-dx*a.y+dy*a.x);
+    if(f>-6&&f<len+e.r&&s<w/2+e.r){ var dm=calcDmg(mult); hurtEnemy(e,dm.v,c.x,c.y,kb,dm.crit); n++; } }); return n;
+}
+var JSK={
+  loner:[
+    function(){ P.stealth=4; P.stealthBoost=true; G.ents.forEach(function(e){ if(!e.dead&&!EN[e.k].boss&&!e.remote) e.aggro=false; }); burst(P.x,P.y-6,14,'#9a9ac8',50,0.5); toast('은신! 4초 동안 몬스터가 눈치채지 못해요',1800); },
+    function(){ var c=playerCenter(), a=jobAim(c,90); var tg=a.t; if(!tg){ toast('가까운 적이 없어요'); return false; } var low=tg.hp<tg.mhp*0.35, dm=calcDmg(low?6:3.5), q=ec(tg); hurtEnemy(tg,dm.v*(jobAlone()?1.15:1),c.x,c.y,160,true); burst(q.x,q.y,16,'#fff',90,0.4); addText(q.x,q.y-14,low?'처형!':'일격!','#ffe066'); },
+    function(){ var c=playerCenter(), ts=[]; G.ents.forEach(function(e){ if(e.dead) return; var q=ec(e), dd=dist(q.x,q.y,c.x,c.y); if(dd<130&&lineClear(c.x,c.y,q.x,q.y)) ts.push({e:e,d:dd}); });
+      ts.sort(function(a,b){ return a.d-b.d; }); ts=ts.slice(0,5); if(!ts.length){ toast('가까운 적이 없어요'); return false; }
+      P.inv=Math.max(P.inv,0.15+0.13*ts.length);
+      ts.forEach(function(o,i){ jobLater(0.12*i,function(){ var e=o.e; if(e.dead) return; var q=ec(e); burst(P.x,P.y-6,8,'#6a6a98',60,0.3); P.x=e.x-8; P.y=e.y+2; if(boxHits(P.x,P.y,5,6)) unstickE(P,5,6); var dm=calcDmg(2.2); hurtEnemy(e,dm.v,P.x,P.y,90,dm.crit); burst(q.x,q.y,10,'#fff',80,0.3); sfx('swing'); }); }); }
+  ],
+  sword:[
+    function(){ var c=playerCenter(), a=jobAim(c,120); sfx('swing'); jobBox(c,a,74,22,2,120); for(var i=0;i<9;i++) addPart(c.x+a.x*(10+i*8),c.y+a.y*(10+i*8),a.x*20,a.y*20,0.3,i%2?'#fff':'#9ad0ff',2,0); P.swing=P.swingMax=0.2; },
+    function(){ var c=playerCenter(), a=jobAim(c,110), hit={}; P.inv=Math.max(P.inv,0.45); sfx('roll');
+      for(var i=0;i<7;i++){ moveBox(P,a.x*11,a.y*11,5,6,false,true); var q=playerCenter(); burst(q.x,q.y,3,'#9ad0ff',30,0.3);
+        G.ents.slice().forEach(function(e){ if(e.dead||hit[e.id]) return; var z=ec(e); if(dist(z.x,z.y,q.x,q.y)<e.r+14){ hit[e.id]=1; var dm=calcDmg(2.2); hurtEnemy(e,dm.v,q.x-a.x*8,q.y-a.y*8,150,dm.crit); } }); } },
+    function(){ sfx('spin'); P.inv=Math.max(P.inv,0.4); for(var i=0;i<6;i++) jobLater(0.2*i,function(){ var c=playerCenter(); jobAoe(c.x,c.y,42,1.1,110); jobRing(c.x,c.y,38,'#9ad0ff',14); sfx('swing'); }); }
+  ],
+  necro:[
+    function(){ var c=playerCenter(), a=jobAim(c,110); if(!a.t){ toast('가까운 적이 없어요'); return false; } var q=ec(a.t), dm=calcDmg(2.2);
+      for(var i=0;i<8;i++) addPart(q.x+(c.x-q.x)*i/8,q.y+(c.y-q.y)*i/8,0,-6,0.4,i%2?'#c070ff':'#6a2a9a',2,0); hurtEnemy(a.t,dm.v,c.x,c.y,70,dm.crit); jobHeal(0.06); },
+    function(){ P.pets=[{a:0,cd:0.4},{a:Math.PI,cd:0.8}]; P.petT=14; burst(P.x,P.y-6,16,'#c070ff',60,0.5); sfx('bossIn'); toast('해골 영혼이 14초 동안 함께해요',1800); },
+    function(){ var c=playerCenter(); jobAoe(c.x,c.y,66,3.2,170); jobRing(c.x,c.y,60,'#c070ff',24); jobRing(c.x,c.y,40,'#6a2a9a',16); G.shake=Math.max(G.shake,3); sfx('boom'); jobHeal(0.08); if(P.petT>0) P.petT+=6; }
+  ],
+  mage:[
+    function(){ var c=playerCenter(), a=jobAim(c,170); sfx('rocket'); G.bullets.push({from:'p',kind:'fire',x:c.x+a.x*8,y:c.y+a.y*8,vx:a.x*175,vy:a.y*175,r:3,dmg:calcDmg(2).v,life:1.3,splash:26,tgt:a.t||null}); },
+    function(){ var c=playerCenter(); sfx('boom'); jobRing(c.x,c.y,50,'#bfe8ff',26); jobRing(c.x,c.y,28,'#fff',14); jobAoe(c.x,c.y,54,1.6,90,function(e){ jobFreeze(e,1.8); }); G.shake=Math.max(G.shake,2); },
+    function(){ var c=playerCenter(), a=jobAim(c,170), tx, ty; if(a.t){ var q=ec(a.t); tx=q.x; ty=q.y; } else { tx=c.x+a.x*70; ty=c.y+a.y*70; }
+      toast('메테오!',900); for(var i=0;i<8;i++) jobLater(i*0.1,function(){ jobRing(tx,ty,46,'#ff7a3a',16); });
+      jobLater(0.85,function(){ explode(tx,ty,46,calcDmg(6).v,true); G.shake=Math.max(G.shake,6); jobRing(tx,ty,40,'#ffd23f',20); }); }
+  ],
+  fight:[
+    function(){ for(var i=0;i<4;i++) jobLater(0.1*i,function(){ var c=playerCenter(), a=jobAim(c,60); sfx('hit'); jobBox(c,a,26,22,0.85,60); burst(c.x+a.x*20,c.y+a.y*20,4,'#fff',50,0.2); P.swing=P.swingMax=0.12; }); },
+    function(){ var c=playerCenter(), a=jobAim(c,60); sfx('crit'); jobBox(c,a,34,30,3,230); G.ents.forEach(function(e){ if(e.dead) return; var q=ec(e); if((q.x-c.x)*a.x+(q.y-c.y)*a.y>-6&&dist(q.x,q.y,c.x,c.y)<44) jobFreeze(e,1.2); }); burst(c.x+a.x*22,c.y+a.y*22-4,14,'#ffb347',90,0.4); G.shake=Math.max(G.shake,3); },
+    function(){ var c=playerCenter(); sfx('boom'); jobAoe(c.x,c.y,62,3.5,240); jobRing(c.x,c.y,56,'#ffb347',26); jobRing(c.x,c.y,34,'#fff',16); G.shake=Math.max(G.shake,5); G.bullets.forEach(function(b){ if(b.from==='e'&&dist(b.x,b.y,c.x,c.y)<70&&!b.boss) b.life=0; }); jobHeal(0.15); }
+  ]
+};
+function jobSkill(i){
+  var id=jobId(); if(!id||P.dead||G.mode!=='play'||P.roll>0) return; var D=JOBS[id], sk=D.skills[i]; if(!sk) return;
+  if(msLv(id)<sk.ml){ toast(sk.n+'은(는) 마스터리 '+sk.ml+'에서 익혀요'); return; }
+  P.jcd=P.jcd||[0,0,0]; if(P.jcd[i]>0){ sfx('nope'); return; }
+  if(S.mp<sk.mp){ sfx('nope'); toast('MP가 부족해요'); return; }
+  S.mp-=sk.mp; if(JSK[id][i]()===false){ S.mp+=sk.mp; P.jcd[i]=0.25; return; } P.jcd[i]=sk.cd; masteryGain(1); refreshHud(true);
+}
+function jobTick(dt){
+  P.jcd=P.jcd||[0,0,0]; for(var i=0;i<3;i++) if(P.jcd[i]>0) P.jcd[i]=Math.max(0,P.jcd[i]-dt);
+  if(P.stealth>0){ P.stealth-=dt; if(P.stealth<=0){ P.stealthBoost=false; toast('은신이 풀렸어요',1200); } }
+  var q=P.jq; if(q&&q.length){ for(var j=q.length-1;j>=0;j--){ q[j].t-=dt; if(q[j].t<=0){ var f=q[j].fn; q.splice(j,1); try{ f(); }catch(e){ if(errCount++<5) console.error('jobq',e); } } } }
+  if(jobId()==='mage'&&!P.dead){ var st=stats(); if(S.mp<st.maxmp) S.mp=Math.min(st.maxmp,S.mp+dt*(0.8+msLv('mage')*0.35)); }
+  if(P.petT>0&&P.pets){ P.petT-=dt; var c=playerCenter();
+    P.pets.forEach(function(p,k){ p.a+=dt*2.2; p.x=c.x+Math.cos(p.a)*17; p.y=c.y-4+Math.sin(p.a)*9; p.cd-=dt;
+      if(p.cd<=0){ var tg=autoTarget({x:p.x,y:p.y}); if(tg){ var z=ec(tg), ax=z.x-p.x, ay=z.y-p.y, L=Math.hypot(ax,ay)||1; p.cd=0.95; sfx('gun'); G.bullets.push({from:'p',kind:'bone',x:p.x,y:p.y,vx:ax/L*210,vy:ay/L*210,r:2,dmg:calcDmg(0.9).v,life:0.9,tgt:tg}); } else p.cd=0.3; } });
+    if(P.petT<=0){ P.pets=null; burst(P.x,P.y-6,10,'#c070ff',40,0.4); }
+  } else if(P.pets&&P.petT<=0) P.pets=null;
+}
+/* skeleton spirits and the necromancer's glow */
+function jobRenderList(list,camx,camy){
+  if(!P.pets||P.petT<=0) return;
+  P.pets.forEach(function(p){ if(p.x===undefined) return; list.push({y:p.y+4,f:function(){
+    var x=Math.round(p.x-camx), y=Math.round(p.y-camy+Math.sin(G.t*6+p.a)*1.2); bg.fillStyle='rgba(120,40,190,0.35)'; bg.fillRect(x-4,y-4,8,9);
+    bg.fillStyle='#e8e4f4'; bg.fillRect(x-3,y-4,6,5); bg.fillStyle='#1a0a2a'; bg.fillRect(x-2,y-3,1,2); bg.fillRect(x+1,y-3,1,2); bg.fillStyle='#c8c4d8'; bg.fillRect(x-2,y+1,4,2); bg.fillStyle='#c070ff'; bg.fillRect(x-1,y+3,2,2);
+  }}); });
+}
+/* HUD: class line, skill buttons with cooldown */
+var jobHudKey='';
+function jobHud(){
+  var id=jobId(), row=$('jobrow'), ms=[$('tJ1'),$('tJ2'),$('tJ3')]; if(!row) return;
+  if(!id){ row.textContent=''; ms.forEach(function(b){ if(b) b.style.display='none'; }); jobHudKey=''; return; }
+  var D=JOBS[id], ml=msLv(id), nx=MS_NEED[ml]===undefined?null:MS_NEED[ml], key=id+ml+'|'+Math.floor(msXp(id))+'|'+jobTitle()+'|'+(P.jcd?P.jcd.map(function(v){ return Math.ceil(v); }).join(','):'')+'|'+Math.floor(S.mp);
+  if(key===jobHudKey) return; jobHudKey=key;
+  var t=jobTitle(); row.textContent=D.n+' · 마스터리 '+ml+(nx?' ('+msXp(id)+'/'+nx+')':' MAX')+(t?' · 「'+t+'」':''); row.style.color=D.col;
+  D.skills.forEach(function(sk,i){ var b=ms[i]; if(!b) return; var on=ml>=sk.ml; b.style.display=on?'':'none'; if(!on) return; var cd=P.jcd?P.jcd[i]:0;
+    b.innerHTML=sk.n+'<small>'+(cd>0?Math.ceil(cd)+'초':'MP '+sk.mp)+' · '+JOB_KEYS[i]+'</small>'; b.classList.toggle('cool',cd>0||S.mp<sk.mp); });
+}
+/* ---- menu tab ---- */
+function renderJobTab(body){
+  var id=jobId(), J=JB();
+  if(!id){
+    var c=el('div','qcard'); c.appendChild(el('h4',null,'아직 전직하지 않았어요')); var p=el('div',null,'레벨 '+JOB_LV+' 이상이 되면 전직할 수 있어요.\n마을과 모든 지역 어딘가에 직업 스승들이 숨어 있어요. 구석구석 찾아 보세요!'); p.style.whiteSpace='pre-line'; c.appendChild(p); body.appendChild(c);
+    JOB_ORDER.forEach(function(k){ var D=JOBS[k], met=!!S.flags['jm_'+k], r=el('div','qcard'); r.appendChild(el('h4',null,met?D.n+' — '+D.tag:'??? 숨은 스승')); r.appendChild(el('div',null,met?D.info:(JOB_HINT[k]||'어딘가에 숨어 있어요.'))); body.appendChild(r); });
+    return;
+  }
+  var D=JOBS[id], ml=msLv(id), nx=MS_NEED[ml];
+  var hd=el('div','qcard'); var h=el('h4',null,D.n+' · 마스터리 '+ml+(nx?'':' (MAX)')); h.style.color=D.col; hd.appendChild(h); hd.appendChild(el('div',null,D.info));
+  var bar=el('div','bar'); var bi=document.createElement('i'); bi.style.background=D.col; bi.style.width=(nx?clamp((msXp(id)-MS_NEED[ml-1])/(nx-MS_NEED[ml-1]),0,1)*100:100)+'%'; bar.appendChild(bi); bar.style.marginTop='6px'; hd.appendChild(bar);
+  hd.appendChild(el('div','hint','마스터리 경험치 '+msXp(id)+(nx?' / '+nx:'')+' · 몬스터를 쓰러뜨리고 기술을 쓸수록 올라요 (보스는 10배)')); body.appendChild(hd);
+  body.appendChild(el('div','hint','고유스킬'));
+  D.skills.forEach(function(sk,i){ var on=ml>=sk.ml, c=el('div','qcard'+(on?'':' done')); c.appendChild(el('h4',null,(on?'':'🔒 ')+sk.n+'  ['+JOB_KEYS[i]+'키]  MP '+sk.mp+' · 재사용 '+sk.cd+'초')); c.appendChild(el('div',null,on?sk.d:'마스터리 '+sk.ml+'에서 익혀요. ('+sk.d+')')); body.appendChild(c); });
+  body.appendChild(el('div','hint','칭호 (눌러서 고르기)'));
+  D.titles.forEach(function(t,i){ var on=ml>i, sel=J.ti&&J.ti[0]===id&&J.ti[1]===i, c=el('div','qcard'+(on?'':' done')); var hh=el('h4',null,(on?'':'🔒 ')+'「'+(on?t:'???')+'」'+(on?'':'  (마스터리 '+(i+1)+')')); if(sel) hh.appendChild(el('span','tag','사용 중')); c.appendChild(hh);
+    if(on){ c.style.cursor='pointer'; c.addEventListener('click',function(){ J.ti=[id,i]; sfx('sel'); renderMenu(); }); } body.appendChild(c); });
+  body.appendChild(el('div','hint','직업을 바꾸려면 숨은 스승을 다시 찾아가세요. (수업료 '+JOB_SWITCH+'원, 마스터리는 직업마다 따로 쌓여요)'));
+}
+var JOB_HINT={loner:'사람이 잘 가지 않는 구석, 그림자가 드리운 곳에 있대요.',sword:'오래된 건물 안쪽, 칼을 닦는 소리가 난대요.',necro:'으스스한 곳에서 뼈 소리가 들린대요.',mage:'눈이나 모래 위에서도 별이 보이는 곳에 있대요.',fight:'주먹을 휘두르는 소리가 나는 뜻밖의 장소에 있대요.'};
+/* ===== hidden class masters: tucked away in a dead end of almost every map ===== */
+PAL.jm_loner={hair:'#2a2a38',shirt:'#3a3a52',shirt2:'#2a2a40',pants:'#222230',shoe:'#111118',hat:'#2a2a3a',beard:'#8a8a9a'};
+PAL.jm_sword={hair:'#8a8a98',shirt:'#c8c0b0',shirt2:'#a09888',pants:'#3a4a6a',shoe:'#2a2a2a',hat:'#6a5a4a',stache:'#8a8a98'};
+PAL.jm_necro={hair:'#e0d8f0',shirt:'#4a2a6a',shirt2:'#341a50',pants:'#2a1a3a',shoe:'#111',skin:'#e0d8e4',bun:1};
+PAL.jm_mage={hair:'#eeeef6',shirt:'#3a5ac0',shirt2:'#2a3a90',pants:'#2a2a60',shoe:'#222',hat:'#4a4ac0',beard:'#eeeef6',bun:1};
+PAL.jm_fight={hair:'#c8c8c8',shirt:'#c03a2a',shirt2:'#902a1a',pants:'#e8e0d0',shoe:'#3a2a1a',stache:'#c8c8c8'};
+var JOB_SPOTS={town:['loner'],corn:['sword'],hut:['necro'],school:['mage'],back:['fight'],snow:['mage','sword'],desert:['fight','necro'],volcano:['loner','mage','sword','fight','necro']};
+var JOB_MAPNAME={town:'김길규 마을',corn:'옥수수밭',hut:'빨간 오두막',school:'초등학교',back:'백룸',snow:'눈산',desert:'사막',volcano:'화산'};
+function jobSpotText(id){ var a=[]; for(var k in JOB_SPOTS) if(JOB_SPOTS[k].indexOf(id)>=0) a.push(JOB_MAPNAME[k]||k); return a.join(', '); }
+function jobHash(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function jobPlaceMasters(m){
+  var list=JOB_SPOTS[m.id]; if(!list||!m.s) return; var W=m.w, H=m.h, n=W*H, s=m.s, bad=new Uint8Array(n), i, k;
+  function mark(x0,y0,x1,y1){ for(var y=Math.max(0,y0);y<=Math.min(H-1,y1);y++) for(var x=Math.max(0,x0);x<=Math.min(W-1,x1);x++) bad[y*W+x]=1; }
+  m.warps.forEach(function(w){ mark(w.x-2,w.y-2,w.x+w.w+1,w.y+w.h+1); });
+  for(k in m.acts){ var p=k.split(','); mark(+p[0]-2,+p[1]-2,+p[0]+2,+p[1]+2); }
+  m.npcs.forEach(function(nn){ var tx=Math.floor(nn.x/T), ty=Math.floor(nn.y/T); mark(tx-3,ty-3,tx+3,ty+3); });
+  (m.props||[]).forEach(function(pr){ mark(pr.x-1,pr.y-1,pr.x+pr.w,pr.y+pr.h+1); });
+  if(m.safe) mark(Math.floor(m.safe.x0/T)-1,Math.floor(m.safe.y0/T)-1,Math.ceil(m.safe.x1/T)+1,Math.ceil(m.safe.y1/T)+1);
+  if(m.boss){ var a=m.boss.arena; if(a) mark(a.x-2,a.y-2,a.x+a.w+1,a.y+a.h+1); }
+  mark(0,0,W-1,0); mark(0,H-1,W-1,H-1); mark(0,0,0,H-1); mark(W-1,0,W-1,H-1);
+  /* the biggest connected walkable area */
+  function flood(start,skip,comp,id){ var q=[start], c=0; comp[start]=id; while(q.length){ var cur=q.pop(); c++; var x=cur%W, y=(cur-x)/W, nb=[x>0?cur-1:-1,x<W-1?cur+1:-1,y>0?cur-W:-1,y<H-1?cur+W:-1]; for(var j=0;j<4;j++){ var nx=nb[j]; if(nx<0||s[nx]||nx===skip||comp[nx]!==-1) continue; comp[nx]=id; q.push(nx); } } return c; }
+  var comp=new Int32Array(n).fill(-1), best=-1, bestN=0, cid=0;
+  for(i=0;i<n;i++){ if(s[i]||comp[i]!==-1) continue; var cn=flood(i,-1,comp,cid); if(cn>bestN){ bestN=cn; best=cid; } cid++; }
+  if(best<0) return;
+  var rng=mkRng(jobHash(m.id)), placed=[];
+  list.forEach(function(id){
+    for(var tries=0;tries<900;tries++){
+      var x=2+Math.floor(rng()*(W-4)), y=2+Math.floor(rng()*(H-4)), idx=y*W+x; if(s[idx]||bad[idx]||comp[idx]!==best) continue;
+      var open4=[x>0&&!s[idx-1]?1:0,x<W-1&&!s[idx+1]?1:0,y>0&&!s[idx-W]?1:0,y<H-1&&!s[idx+W]?1:0], o4=open4[0]+open4[1]+open4[2]+open4[3]; if(o4<1||o4>2) continue;
+      var sol=0; for(var dy=-1;dy<=1;dy++) for(var dx=-1;dx<=1;dx++){ if(!dx&&!dy) continue; if(s[(y+dy)*W+x+dx]) sol++; } if(sol<4) continue;
+      var far=true; for(var q=0;q<placed.length;q++) if(Math.abs(placed[q][0]-x)+Math.abs(placed[q][1]-y)<8) far=false; if(!far) continue;
+      /* standing here must not cut the area in two */
+      var c2=new Int32Array(n).fill(-1), start=-1; for(var d=0;d<4&&start<0;d++) if(open4[d]) start=[idx-1,idx+1,idx-W,idx+W][d];
+      if(flood(start,idx,c2,0)!==bestN-1) continue;
+      var face=open4[2]?3:open4[3]?0:open4[0]?1:2; placed.push([x,y]);
+      addNpc(m,'jm_'+id,JOBS[id].master,x,y,face,function(){ return jobMasterTalk(id); }); return;
+    }
+  });
+}
+for(var jk in JOBS) JOB_HINT[jk]=JOBS[jk].tag+' — '+jobSpotText(jk)+' 어딘가의 막다른 구석에 숨어 있대요.';
 /* ===== intro: a pixel-art cutscene. Jonghyun walks home, a truck runs the red light, and he wakes up in another world ===== */
 var IN={on:false,t:0,done:null,iw:0,ih:0,c:null,g:null,bgc:null,truck:null,fired:{},cap:null,fy:0,jx:0,lastStep:-1};
 var IT={walk0:0.3,walk1:3.4,truck0:4.7,startle:5.05,hit:6.6,beam:8.8,white0:10.4,white1:11.3,black1:12.1,end:12.4};
@@ -2220,7 +2491,7 @@ var Net={
   onchat:null, onemote:null, onpeer:null, onstatus:null, onsync:null,
   PEER_TTL:6, MAX_PEERS:16, CONN_TIMEOUT:8
 };
-Net.SYNC={m:1,hit:1,k:1,sb:1,x:1,sz:1,bs:1};
+Net.SYNC={m:1,hit:1,k:1,sb:1,x:1,sz:1,bs:1,pi:1,pk:1,pc:1};
 Net.setBrokers=function(list){ Net.brokers=list.slice(); };
 Net.available=function(){ return typeof WebSocket!=='undefined'; };
 Net.rid=function(){ var s='', c='abcdefghijklmnopqrstuvwxyz0123456789'; for(var i=0;i<8;i++) s+=c.charAt(Math.floor(Math.random()*c.length)); return s; };
@@ -2229,7 +2500,7 @@ Net.count=function(){ var n=0; for(var k in Net.peers) if(Net.peers.hasOwnProper
 Net.nOnline=function(){ var n=0; Net.conns.forEach(function(c){ if(c.st==='online') n++; }); return n; };
 Net.label=function(){
   if(Net.status==='connecting') return '멀티플레이 접속 중…';
-  if(Net.status==='online') return '멀티플레이 '+(Net.count()+1)+'명 접속 중';
+  if(Net.status==='online') return '멀티플레이 '+(Net.count()+1)+'명 접속 중'+syInfo()+' · '+BUILD;
   if(Net.status==='failed') return '멀티플레이 연결 실패 (혼자 플레이)';
   return '';
 };
@@ -2278,8 +2549,10 @@ Net.leave=function(quiet){
   Net.want=false; Net.conns.forEach(function(c){ Net.closeSock(c); }); Net.conns=[]; Net.peers={}; Net.setStatus('off');
 };
 /* one message goes out on every connected broker; receivers drop the copies they already have (by sender id + counter) */
+/* a hidden browser tab stops drawing frames, so it must not be the one that runs the monsters */
+Net.hid=function(){ return Net.forceHid!==undefined?!!Net.forceHid:(typeof document!=='undefined'&&!!document.hidden); };
 Net.publish=function(o){
-  o.i=Net.id; o.q=++Net.q; o.u=Math.round((Date.now()-Net.joinT)/100)/10;
+  o.i=Net.id; o.q=++Net.q; o.u=Math.round((Date.now()-Net.joinT)/100)/10; if(Net.hid()) o.v=0;
   var pk=Net.pktPub(Net.topic,JSON.stringify(o)), sent=false;
   Net.conns.forEach(function(c){ if(c.st==='online'&&Net.sendTo(c,pk)) sent=true; });
   return sent;
@@ -2327,10 +2600,11 @@ Net.recv=function(text){
     pr=Net.peers[id]={id:id,n:'?',x:0,y:0,dx:0,dy:0,d:0,f:0,a:'a_tee',r:0,s:0,hp:1,t:now,bub:null,bubT:0,emo:-1,emoT:0,chatAt:0,fresh:true};
     if(Net.onpeer) Net.onpeer('join',pr);
   }
-  pr.t=now; if(typeof m.u==='number') pr.b=now-m.u*1000;
+  pr.t=now; pr.v=(m.v===0)?0:1; if(typeof m.u==='number') pr.b=now-m.u*1000;
   if(m.t==='s'){
     pr.n=String(m.n||'?').slice(0,8); pr.dx=netNum(m.x,0,4000); pr.dy=netNum(m.y,0,4000); pr.d=netNum(m.d,0,3)|0; pr.f=netNum(m.f,0,2)|0;
     pr.a=(typeof m.a==='string'&&m.a.length<12)?m.a:'a_tee'; pr.r=m.r?1:0; pr.s=m.s?1:0; pr.hp=netNum(m.hp,0,1);
+    pr.pt=typeof m.pt==='string'?m.pt.slice(0,8):''; pr.tt=typeof m.tt==='string'?m.tt.replace(/[\u0000-\u001f<>]/g,'').slice(0,10):''; pr.jb=typeof m.jb==='string'?m.jb.slice(0,6):'';
     if(pr.fresh){ pr.x=pr.dx; pr.y=pr.dy; pr.fresh=false; }
   } else if(m.t==='c'){
     if(now-pr.chatAt<700) return; pr.chatAt=now;
@@ -2340,11 +2614,11 @@ Net.recv=function(text){
     pr.emo=netNum(m.k,0,9)|0; pr.emoT=2.4; if(Net.onemote) Net.onemote(pr,pr.emo);
   } else if(Net.SYNC[m.t]){ if(Net.onsync) Net.onsync(pr,m); }
 };
-/* the oldest player (earliest join, ties by id) runs the shared monsters */
+/* the oldest player (earliest join, ties by id) runs the shared monsters; a player whose tab is hidden comes last */
 Net.hostId=function(){
-  var best={id:Net.id,b:Net.joinT}, k, p;
-  for(k in Net.peers){ if(!Net.peers.hasOwnProperty(k)) continue; p=Net.peers[k]; if(p.b===undefined) continue;
-    if(Math.abs(p.b-best.b)<=1500?p.id<best.id:p.b<best.b) best={id:p.id,b:p.b}; }
+  var best={id:Net.id,b:Net.joinT,h:Net.hid()?1:0}, k, p, h;
+  for(k in Net.peers){ if(!Net.peers.hasOwnProperty(k)) continue; p=Net.peers[k]; if(p.b===undefined) continue; h=p.v===0?1:0;
+    if(h!==best.h?h<best.h:(Math.abs(p.b-best.b)<=1500?p.id<best.id:p.b<best.b)) best={id:p.id,b:p.b,h:h}; }
   return best.id;
 };
 Net.chat=function(text){ text=String(text||'').replace(/\s+/g,' ').trim().slice(0,30); if(!text||Net.status!=='online') return false; return Net.publish({t:'c',m:text,n:String(Net.me.n).slice(0,8)}); };
@@ -2363,7 +2637,8 @@ Net.update=function(dt,st){
     Net.sendT-=dt; Net.hbT+=dt;
     if(st&&Net.sendT<=0){
       var o={t:'s',n:String(Net.me.n).slice(0,8),x:Math.round(st.x),y:Math.round(st.y),d:st.d|0,f:st.f|0,a:st.a||'a_tee',r:st.r?1:0,s:st.s?1:0,hp:Math.round((st.hp||0)*100)/100};
-      var key=JSON.stringify([o.x,o.y,o.d,o.f,o.a,o.r,o.s]);
+      if(st.pt) o.pt=String(st.pt).slice(0,8); if(st.tt) o.tt=String(st.tt).slice(0,10); if(st.jb) o.jb=String(st.jb).slice(0,6);
+      var key=JSON.stringify([o.x,o.y,o.d,o.f,o.a,o.r,o.s,o.pt,o.tt,o.jb]);
       if(key!==Net.lastSent||Net.hbT>=1.5){ Net.publish(o); Net.lastSent=key; Net.hbT=0; Net.sendT=0.12; } else Net.sendT=0.06;
     }
   }
@@ -2467,6 +2742,7 @@ function buildRegionMonsters(){
 
 /* ---------- item icons ---------- */
 function drawIconRegion(g,id,it){
+  if(drawIconVolcano(g,id,it)) return true;
   switch(id){
   case 'w_frostaxe': ln(g,'#8a5a2e',3,14,11,5,2); rc(g,'#8ad0f0',9,2,5,6); rc(g,'#cff0ff',9,2,5,1); rc(g,'#4a98c0',13,3,1,5); rc(g,'#bfeaff',10,3,2,3); dt1(g,'#fff',10,3); return true;
   case 'w_scimitar': ln(g,'#e8e8f0',4,12,13,3,2); ln(g,'#9aa0b4',5,12,14,4,1); ln(g,'#e8e8f0',12,3,14,5,2); rc(g,'#ffd23f',2,11,4,3); rc(g,'#6b4423',1,13,3,2); dt1(g,'#fff',10,5); return true;
@@ -2634,16 +2910,16 @@ function talkHidden(rid){
 function ringObjs(m,x0,y0,w,h,obj,gap){ var x,y; for(x=x0;x<x0+w;x++) for(y=y0;y<y0+h;y++){ if(x===x0||x===x0+w-1||y===y0||y===y0+h-1) setO(m,x,y,obj); } gap.forEach(function(g){ setO(m,g[0],g[1],0); }); }
 function tileBFS(m,sx,sy){ var W=m.w,H=m.h,seen=new Uint8Array(W*H),q=[sx+sy*W],qi=0,dirs=[[1,0],[-1,0],[0,1],[0,-1]]; seen[q[0]]=1; while(qi<q.length){ var cur=q[qi++], cx=cur%W, cy=(cur/W)|0; for(var k=0;k<4;k++){ var nx=cx+dirs[k][0], ny=cy+dirs[k][1]; if(nx<0||ny<0||nx>=W||ny>=H) continue; var ni=nx+ny*W; if(seen[ni]||m.s[ni]) continue; seen[ni]=1; q.push(ni); } } return seen; }
 function buildRegionMap(rid){
-  var c=REGION[rid], L=c.L, W=64, H=48, m=Mp(rid,c.label,W,H,c.g0,0), rng=mkRng(c.seed), occ=new Uint8Array(W*H), x, y, i;
+  var c=REGION[rid], L=c.L, W=c.W||64, H=c.H||48, m=Mp(rid,c.label,W,H,c.g0,0), rng=mkRng(c.seed), occ=new Uint8Array(W*H), x, y, i;
   var cx=L.camp.x, cy=L.camp.y, A=L.arena;
-  m.music=c.music; m.tint=c.tint; m.mp=true; m.hunt=true; m.region=rid; m.sparks=[]; m.labels=[];
+  m.music=c.music; m.tint=c.tint; m.mp=true; m.hunt=true; m.huge=!!c.huge; m.region=rid; m.sparks=[]; m.labels=[];
   /* safe zone: the whole camp. Monsters cannot enter, shoot into it or hurt anyone inside. */
   m.safe={x0:cx*T,y0:cy*T,x1:(cx+15)*T,y1:(cy+13)*T};
   function clr(x0,y0,w,h){ for(var jj=y0;jj<y0+h;jj++) for(var ii=x0;ii<x0+w;ii++) if(inb(m,ii,jj)) occ[jj*W+ii]=1; }
   function pathG(x0,y0,w,h){ fillG(m,x0,y0,w,h,c.gp); clr(x0,y0,w,h); }
   function sparkChest(px,py,loot){ chestAt(m,px,py,loot); m.sparks.push({x:(px+0.5)*T,y:(py+0.5)*T,key:'ch_'+m.id+'_'+px+'_'+py}); }
   /* border */
-  for(y=0;y<H;y++) for(x=0;x<W;x++) if(x<2||y<2||x>=W-2||y>=H-2) m.o[y*W+x]=(rid==='snow')?O.PINE:(rng()<0.55?O.DROCK:O.CACTUS);
+  for(y=0;y<H;y++) for(x=0;x<W;x++) if(x<2||y<2||x>=W-2||y>=H-2) m.o[y*W+x]=c.border?c.border(rng):(rid==='snow')?O.PINE:(rng()<0.55?O.DROCK:O.CACTUS);
   /* camp, roads, lake / ruins */
   fillG(m,cx,cy,15,13,c.gp); clr(cx-1,cy-1,17,15);
   L.roads.forEach(function(r){ pathG(r[0],r[1],r[2],r[3]); });
@@ -2673,15 +2949,18 @@ function buildRegionMap(rid){
   addNpc(m,c.kid.k,c.kid.n,cx+11,cy+9,0,talkRegionKid(rid));
   addNpc(m,hd.k,hd.n,hd.npc.x,hd.npc.y,0,talkHidden(rid));
   if(rid==='snow'){ setO(m,cx+3,cy+9,O.SNOWMAN); setO(m,cx+6,cy+10,O.SBUSH); setO(m,cx+2,cy+11,O.SBUSH); }
+  else if(c.decor) c.decor(m,cx,cy);
   else { for(y=cy+9;y<=cy+11;y++) for(x=cx+3;x<=cx+6;x++) m.g[y*W+x]=WATER; [[2,9],[7,9],[2,12],[7,11],[5,12]].forEach(function(p){ setO(m,cx+p[0],cy+p[1],O.PALM); }); }
   setO(m,cx+13,cy+9,O.SIGN); act(m,cx+13,cy+9,function(){ say1(c.label+'  ('+c.rec+')\n이곳은 온라인 멀티플레이 지역이에요. 같은 서버(1·2·3)를 고른 사람끼리 만나요.\n안전 지역(야영지)에는 몬스터가 들어오지 못해요.\n상점 · 퀘스트 · 사냥터 · 보스방 · 숨겨진 퀘스트가 있어요.'); });
   m.labels.push({x:(cx+4.5)*T,y:(cy+0.6)*T,t:'상점',c:'#ffe08a'},{x:(cx+9.5)*T,y:(cy+3.6)*T,t:'퀘스트',c:'#ffe08a'},{x:(cx+0.5)*T,y:(cy+3.7)*T,t:'마을 포탈',c:c.labelColor},{x:(cx+7.5)*T,y:(cy-0.3)*T,t:'안전 지역',c:'#a8ffc0'});
   /* the chests (three of them hold the hidden quest items) and some ordinary ones */
   hd.chests.forEach(function(p){ sparkChest(p[0],p[1],{items:[[hd.shard,1]]}); clr(p[0]-1,p[1]-1,3,3); });
   c.extraChests.forEach(function(p){ sparkChest(p[0],p[1],p[2]); clr(p[0]-1,p[1]-1,3,3); });
+  if(c.extra) c.extra(m,rng,clr,occ);
   /* scenery on the open field */
   for(y=3;y<H-3;y++) for(x=3;x<W-3;x++){ i=y*W+x; if(occ[i]||m.o[i]) continue; var r=rng();
-    if(rid==='snow'){ if(r<0.06) m.o[i]=O.PINE; else if(r<0.075) m.o[i]=O.SROCK; else if(r<0.095) m.o[i]=O.SBUSH; }
+    if(c.scenery){ var so=c.scenery(r); if(so) m.o[i]=so; }
+    else if(rid==='snow'){ if(r<0.06) m.o[i]=O.PINE; else if(r<0.075) m.o[i]=O.SROCK; else if(r<0.095) m.o[i]=O.SBUSH; }
     else { if(r<0.018) m.o[i]=O.CACTUS; else if(r<0.032) m.o[i]=O.DROCK; else if(r<0.040) m.o[i]=O.BONES; } }
   computeSolid(m);
   /* monsters only on tiles that can really be reached from the camp gate, never inside reserved areas */
@@ -2714,7 +2993,7 @@ function regionTick(dt){
   if(G.sparkT<=0){ G.sparkT=0.3; (m.sparks||[]).forEach(function(s){ if(S.flags[s.key]) return; if(dist(s.x,s.y,P.x,P.y)<90) addPart(s.x+(R()-.5)*10,s.y-4,0,-14,0.8,R()<.5?'#fff6b8':'#bfeaff',1,0); }); }
 }
 function regionBossDown(e){
-  if(!REGION.snow||(e.k!=='yeti'&&e.k!=='pharaoh')) return false;
+  if(!REGION.snow||(e.k!=='yeti'&&e.k!=='pharaoh'&&e.k!=='drake')) return false;
   var m=G.m; setMusic(m.music); spawnPick('item',e.x-14,e.y+4,1,'potionXL'); spawnPick('item',e.x+14,e.y+4,1,'etherL');
   toast('보스를 쓰러뜨렸다! (이 지역에 다시 들어오면 또 만나요)',3600); saveGame(true); return true;
 }
@@ -2726,6 +3005,7 @@ function weaponFx(e){
     if(d.boss){ if(R()<0.14){ hurtEnemy(e,stats().atk*0.7,P.x,P.y,0,false); burst(e.x,e.y-10,10,'#bfe8ff',70,0.4); addText(e.x,e.y-26,'얼음!','#bfe8ff'); } }
     else if(R()<0.22){ e.stun=1.3; e.frozen=1.3; burst(e.x,e.y-8,10,'#bfe8ff',55,0.45); }
   } else if(w.fx==='sun'){ e.burnT=2.5; e.burnD=Math.max(3,Math.round(stats().atk*0.12)); }
+  else if(w.fx==='inferno'){ e.burnT=3; e.burnD=Math.max(4,Math.round(stats().atk*0.16)); if(d.boss&&R()<0.12){ hurtEnemy(e,stats().atk*0.8,P.x,P.y,0,false); burst(e.x,e.y-10,10,'#ff9a2a',70,0.4); } }
   if(e.remote) syFx(e);
 }
 function burnTick(e,dt){
@@ -2775,6 +3055,138 @@ function pharaohAI(e,dt,dx,dy,L,hb,pc,c,d,tc){
   else { e.st='walk'; e.t=1; }
   tc(0.9);
 }
+/* ===== the fourth land: the volcano (a very big map), its monsters, its boss, its camp and its hidden quest ===== */
+var BASALT=19, ASHP=20, LAVAG=21, OBSIDF=22;
+O.LROCK=147; O.VWALL=148; O.LPIL=149; O.DEADT=150; O.TENTV=151; O.PORTAL_V=152; O.SPIKE=153; O.EMBERS=154;
+NONSOLID[O.EMBERS]=1; NONSOLID[O.PORTAL_V]=1;
+BOSS_FLAG.drake='boss8';
+
+/* ---------- items ---------- */
+ITEMS.w_magma={n:'용암 대검',t:'w',atk:46,price:4600,d:'공격 +46. 식지 않는 용암을 두른 큰 칼.'};
+ITEMS.a_dragon={n:'용린 갑옷',t:'a',def:27,price:4200,d:'방어 +27. 용의 비늘로 만든 단단한 갑옷.'};
+ITEMS.x_ember={n:'불씨 목걸이',t:'x',atk:9,hp:45,price:3600,d:'공격 +9, HP +45. 꺼지지 않는 불씨가 들어 있어요.'};
+ITEMS.w_inferno={n:'화염검 「이프리트」',t:'w',atk:68,fx:'inferno',price:0,d:'공격 +68. 맞은 적이 거세게 타오르고, 보스에게도 불꽃이 번져요. (화산의 전설 무기)'};
+ITEMS.magma_core={n:'용암 핵',t:'k',price:0,d:'용암 골렘의 가슴에서 나온 뜨거운 핵.'};
+ITEMS.ember_shard={n:'불씨 조각',t:'k',price:0,d:'화산의 대장장이가 찾는 불씨 조각. (숨겨진 퀘스트)'};
+EQCOL.a_dragon={shirt:'#c8441a',shirt2:'#8a2a10'};
+var SHOP_VOLCANO=['potionL','potionXL','ether','etherL','rocket','w_magma','a_dragon','x_ember'];
+
+/* ---------- monsters ---------- */
+EN.lavaslime={n:'용암 슬라임',hp:200,atk:44,spd:36,exp:130,coin:[26,46],r:5,ai:'hop',drop:[['potionL',.1],['heart',.14]]};
+EN.hellhound={n:'지옥 사냥개',hp:260,atk:50,spd:62,exp:150,coin:[30,52],r:6,ai:'lunge',drop:[['potionXL',.08],['heart',.14]]};
+EN.imp={n:'불꽃 임프',hp:230,atk:46,spd:30,exp:165,coin:[32,54],r:5,ai:'shoot',bk:'fire',drop:[['etherL',.1],['potionL',.12]]};
+EN.golem={n:'용암 골렘',hp:420,atk:58,spd:22,exp:190,coin:[36,60],r:7,ai:'tank',kb:.6,drop:[['magma_core',.4],['potionXL',.1],['heart',.12]]};
+EN.drake={n:'이그니스',sub:'화산의 군주',boss:1,hp:6800,atk:60,spd:34,exp:4200,coin:[1400,1600],r:15,w:46,h:50,kb:0.03};
+TRACKS.volcano={bpm:108,w:'square',bw:'triangle',lead:pat('A4 . C5 D5 . E5 . D5 C5 . A4 . G4 . . . A4 . C5 D5 . F5 . E5 D5 . C5 . A4 . . .'),bass:pat('A1 . . . E2 . . . A1 . . . E2 . . . F1 . . . C2 . . . G1 . . . D2 . . .')};
+PAL.vmerch={hair:'#3a2a20',shirt:'#c8441a',shirt2:'#8a2a10',pants:'#3a3a40',shoe:'#1a1a1a',hat:'#5a4a40',beard:'#3a2a20'};
+PAL.vcap={hair:'#2a1a1a',shirt:'#6a3a3a',shirt2:'#4a2020',pants:'#2a2a30',shoe:'#1a1a1a',hat:'#8a8a94',stache:'#2a1a1a'};
+PAL.vkid={hair:'#1a1010',shirt:'#e8a050',pants:'#6a3a2a',shoe:'#3a2a20',hat:'#c8441a'};
+PAL.smith={hair:'#8a8a90',shirt:'#5a4a40',shirt2:'#3a2e28',pants:'#2a2a2a',shoe:'#1a1a1a',beard:'#9a9aa0',stache:'#9a9aa0',glasses:1};
+
+/* ---------- art ---------- */
+function buildVolcanoArt(){
+  mkTile(BASALT,4,function(g,r,v){ rc(g,'#4a3f44',0,0,16,16); speck(g,r,['#5a4e54','#3a3036','#675860','#2e262c'],26); if(v===1){ ln(g,'#ff7a2a',2,12,6,9,1); ln(g,'#c8441a',6,9,10,10,1); } if(v===2){ ln(g,'#ff7a2a',9,3,13,6,1); ln(g,'#c8441a',13,6,14,9,1); } if(v===3){ rc(g,'#3a3036',3,4,4,2); rc(g,'#5a4e54',9,10,3,2); } });
+  mkTile(ASHP,3,function(g,r,v){ rc(g,'#8a7c78',0,0,16,16); speck(g,r,['#9a8c88','#6e625e','#a89a96','#5e524e'],24); rc(g,'#7a6c68',1+v*3,6,5,1); rc(g,'#7a6c68',8,12,5,1); });
+  mkTile(LAVAG,2,function(g,r,v){ rc(g,'#d8481a',0,0,16,16); speck(g,r,['#ff8a2a','#ffb83a','#b8300e'],22); ell(g,'#ff9a2a',4+v*6,5,3,2); ell(g,'#ffd24a',11-v*5,11,3,2); ell(g,'#ffe88a',4+v*6,5,1,1); rc(g,'#7a2008',(v*7+2)%12,13,3,1); rc(g,'#7a2008',(v*5+9)%12,2,3,1); },true);
+  mkTile(OBSIDF,3,function(g,r,v){ rc(g,'#2a2430',0,0,16,16); speck(g,r,['#3a3242','#1e1a24','#463c56'],20); ln(g,'#5a4c70',1,3+v*2,7,2+v*2,1); ln(g,'#ff6a2a',9,12,14,9,1); rc(g,'#0e0a12',0,15,16,1); });
+  mkTile(O.LROCK,2,function(g,r,v){ shade(g,8,13,6,2,0.35); ell(g,'#2e262c',8,9,6,5); ell(g,'#4a3f44',6,7,3,2); ell(g,'#1a1418',10,11,3,2); ln(g,'#ff7a2a',5,10,8,8,1); ln(g,'#ff7a2a',8,8,11,10,1); if(v) dt1(g,'#ffd24a',8,8); });
+  mkTile(O.VWALL,2,function(g,r,v){ rc(g,'#2a2430',0,0,16,16); rc(g,'#463c56',0,0,16,3); for(var y=3;y<16;y+=5){ rc(g,'#14101a',0,y+4,16,1); var o=((y/5)|0)%2?5:0; for(var x=o;x<16;x+=10) rc(g,'#14101a',x,y,1,5); } rc(g,'#c8441a',0,14,16,2); if(v){ ln(g,'#ff7a2a',3,4,6,7,1); ln(g,'#ff7a2a',10,8,13,6,1); } });
+  mkTile(O.LPIL,2,function(g,r,v){ shade(g,8,14,6,2,0.3); rc(g,'#3a3242',4,5,8,10); rc(g,'#5a4c70',4,5,3,10); rc(g,'#1e1a24',10,5,2,10); rc(g,'#2a2430',3,13,10,2); triG(g,'#ff6a2a',8,0,5,8); triG(g,'#ffd24a',8,1,3,4); if(v) dt1(g,'#fff6b8',8,2); });
+  mkTile(O.DEADT,2,function(g,r,v){ shade(g,8,14,5,2,0.3); rc(g,'#2a1e1a',7,6,2,9); ln(g,'#2a1e1a',8,9,3,4,1); ln(g,'#2a1e1a',8,7,13,2+v,1); ln(g,'#2a1e1a',8,11,12,9,1); ln(g,'#3a2a24',3,4,2,2,1); ln(g,'#3a2a24',13,2+v,14,1,1); dt1(g,'#ff7a2a',7,6); dt1(g,'#ff7a2a',13,3); });
+  mkTile(O.TENTV,1,function(g){ shade(g,8,14,7,2,0.3); triG(g,'#8a2a1a',8,1,13,16); triG(g,'#c8441a',6,1,13,9); rc(g,'#ffd24a',7,1,2,1); rc(g,'#2a0a0a',6,10,4,5); rc(g,'#3a1a10',7,11,2,4); rc(g,'#2a1a14',2,13,12,1); });
+  mkTile(O.PORTAL_V,2,function(g,r,v){ ell(g,'rgba(255,60,20,0.35)',8,9,7,7); ell(g,'#6a0a0a',8,9,6,6); ell(g,'#ff4a1a',8,9,5,4); ell(g,'#ffc04a',8,9,3,2); ell(g,'#ffffff',8,9,1,1); dt1(g,'#fff',3+v*8,4); dt1(g,'#fff',12-v*7,13); dt1(g,'#fff',8,2+v*10); dt1(g,'#ffd24a',2,9-v*2); dt1(g,'#ffd24a',13,8+v*2); },true);
+  mkTile(O.SPIKE,2,function(g,r,v){ shade(g,8,14,6,2,0.3); triG(g,'#1e1a24',5,4,11,6); triG(g,'#2a2430',10,2+v,13-v,7); triG(g,'#3a3242',8,6,9,5); rc(g,'#5a4c70',4,6,1,7); rc(g,'#5a4c70',10,5,1,8); dt1(g,'#ff7a2a',8,12); });
+  mkTile(O.EMBERS,2,function(g,r,v){ ell(g,'#2a1e1a',8,11,5,2); dt1(g,'#ff7a2a',5+v,10); dt1(g,'#ffd24a',9,11-v); dt1(g,'#ff4a1a',11,10+v); dt1(g,'#ff7a2a',7,12); },true);
+  mk2('lavaslime',16,16,function(g,f){ var ry=f?4:5, cy=f?11:10; shade(g,8,14,6,2,0.3); ell(g,'#b8300e',8,cy,f?7:6,ry+1); ell(g,'#ff6a2a',8,cy,f?6:5,ry); ell(g,'#ffb83a',6,cy-2,2,1); rc(g,'#2a0a04',5,cy-1,2,2); rc(g,'#2a0a04',9,cy-1,2,2); dt1(g,'#ffe88a',5,cy-1); dt1(g,'#ffe88a',9,cy-1); rc(g,'#7a1a08',7,cy+2,3,1); rc(g,'#ffd24a',5,cy-5,1,2); rc(g,'#ff8a2a',8,cy-6,1,3); rc(g,'#ffd24a',11,cy-5,1,2); });
+  mk2('hellhound',16,16,function(g,f){ var a=f?1:0; shade(g,8,14,7,2,0.3); rc(g,'#2a1e22',3,11,2,4-a); rc(g,'#2a1e22',6,11,2,3+a); rc(g,'#2a1e22',9,11,2,4-a); rc(g,'#2a1e22',12,11,2,3+a); ell(g,'#3e2e34',7,9,6,3); ell(g,'#5a424a',6,8,3,1); ell(g,'#3e2e34',12,6,3,3); rc(g,'#2a1e22',13,7,3,2); rc(g,'#ff9a2a',15,7,1,1); rc(g,'#3e2e34',11,2,1,2); rc(g,'#3e2e34',13,2,1,2); dt1(g,'#ff4a1a',13,5); ln(g,'#ff7a2a',2,8,0,5+a,2); dt1(g,'#ffd24a',0,5+a); rc(g,'#ff7a2a',8,6,1,1); rc(g,'#ff7a2a',5,7,1,1); });
+  mk2('imp',16,16,function(g,f){ var a=f?1:0; shade(g,8,14,5,2,0.3); ell(g,'#4a1a2a',3,6-a,3,4); ell(g,'#4a1a2a',13,6-a,3,4); ell(g,'#d03a2a',8,10,4,4); ell(g,'#e8583a',8,9,3,2); ell(g,'#d03a2a',8,5,3,3); rc(g,'#1a0a0a',5,1,1,3); rc(g,'#1a0a0a',10,1,1,3); rc(g,'#ffe040',6,5,1,1); rc(g,'#ffe040',9,5,1,1); rc(g,'#1a0a0a',7,7,3,1); rc(g,'#d03a2a',5,13,2,2-a); rc(g,'#d03a2a',9,13,2,1+a); ln(g,'#d03a2a',12,12,15,10+a,1); dt1(g,'#ffb83a',15,10+a); rc(g,'#ffb83a',2+a,11,1,1); });
+  mk2('golem',16,16,function(g,f){ var a=f?1:0; shade(g,8,14,7,2,0.35); rc(g,'#3a3036',4,11,3,4); rc(g,'#3a3036',9,11,3,4); ell(g,'#4e4248',8,8,6,5); ell(g,'#6a5a62',6,6,3,2); ell(g,'#2e262c',8,3,3,3); rc(g,'#ff7a2a',6,3,1,1); rc(g,'#ff7a2a',9,3,1,1); ln(g,'#ff7a2a',5,9,8,7,1); ln(g,'#ff7a2a',9,10,11,8,1); ell(g,'#4e4248',2,8+a,2,3); ell(g,'#4e4248',14,8+(1-a),2,3); dt1(g,'#ffd24a',2,10+a); dt1(g,'#ffd24a',14,10+(1-a)); });
+  mk2('drake',44,48,function(g,f){ var a=f?2:0, i; shade(g,22,46,15,2,0.35);
+    triG(g,'#5a0a0a',6,4+a,22,12); triG(g,'#5a0a0a',38,4+a,22,12); ln(g,'#2a0404',6,6+a,16,26,1); ln(g,'#2a0404',38,6+a,28,26,1); ln(g,'#7a1010',6,6+a,6,24,1); ln(g,'#7a1010',38,6+a,38,24,1);
+    ln(g,'#7a1010',34,36,43,30-a,3); ln(g,'#7a1010',43,30-a,41,24-a,2); triG(g,'#ff9a2a',41,20-a,5,5);
+    rc(g,'#5a0e0e',11,38,8,8); rc(g,'#5a0e0e',25,38,8,8); rc(g,'#2a0606',10,44,10,2); rc(g,'#2a0606',24,44,10,2); for(i=0;i<3;i++){ dt1(g,'#f4e8c8',11+i*3,45); dt1(g,'#f4e8c8',25+i*3,45); }
+    ell(g,'#8a1a1a',22,28,12,11); ell(g,'#e8a050',22,32,7,7); ell(g,'#c8783a',22,31,5,5); for(i=0;i<4;i++) rc(g,'#a8602a',17,27+i*3,10,1); ell(g,'#9a2222',16,26,3,2); ell(g,'#9a2222',28,26,3,2);
+    ell(g,'#8a1a1a',22,16,8,7); ell(g,'#a02424',22,11,9,6); ell(g,'#c03a2a',22,15,4,3); rc(g,'#14060a',13,3,2,7); rc(g,'#14060a',29,3,2,7); rc(g,'#e8d8b0',14,3,1,3); rc(g,'#e8d8b0',29,3,1,3);
+    rc(g,'#ffe040',16,10,3,2); rc(g,'#ffe040',25,10,3,2); rc(g,'#1a0404',17,10,1,2); rc(g,'#1a0404',26,10,1,2); rc(g,'#1a0404',20,13,1,1); rc(g,'#1a0404',23,13,1,1);
+    rc(g,'#2a0606',18,17,8,3); rc(g,'#ff8a2a',19,18,6,1); if(f){ rc(g,'#ffd24a',20,18,4,1); dt1(g,'#fff6b8',22,19); } for(i=0;i<3;i++){ dt1(g,'#f4e8c8',19+i*2,17); dt1(g,'#f4e8c8',19+i*2,20); } });
+}
+function drawIconVolcano(g,id,it){
+  switch(id){
+  case 'w_magma': ln(g,'#4a3f44',3,14,12,5,3); ln(g,'#2e262c',3,14,12,5,1); ln(g,'#ff7a2a',4,13,11,6,1); ln(g,'#ffd24a',5,12,10,7,1); rc(g,'#c8441a',2,13,4,3); rc(g,'#6b4423',1,14,3,2); dt1(g,'#fff6b8',10,6); return true;
+  case 'w_inferno': ln(g,'#c8441a',3,14,13,4,2); ln(g,'#ff9a2a',3,13,12,4,1); ln(g,'#ffe88a',5,12,13,5,1); ell(g,'#ff4a1a',13,3,2,3); ell(g,'#ffd24a',13,3,1,2); dt1(g,'#fff',13,2); dt1(g,'#ff7a2a',11,2); dt1(g,'#ff7a2a',15,4); rc(g,'#3a2018',2,12,4,3); rc(g,'#ffd24a',3,13,2,1); return true;
+  case 'a_dragon': rc(g,'#c8441a',3,4,10,9); rc(g,'#c8441a',1,4,3,4); rc(g,'#c8441a',12,4,3,4); rc(g,'#8a2a10',3,12,10,1); for(var y=6;y<12;y+=2) for(var x=4;x<12;x+=3) dt1(g,'#ffb83a',x+(y%4?1:0),y); rc(g,'#f4c9a0',6,3,4,1); return true;
+  case 'x_ember': ln(g,'#8a6a4a',3,2,8,9,1); ln(g,'#8a6a4a',13,2,8,9,1); ell(g,'#ff6a2a',8,11,4,4); ell(g,'#ffc04a',8,11,2,2); dt1(g,'#fff6b8',8,10); dt1(g,'#ff4a1a',7,8); dt1(g,'#ff4a1a',9,8); return true;
+  case 'magma_core': ell(g,'#2e262c',8,8,6,6); ell(g,'#ff6a2a',8,8,4,4); ell(g,'#ffc04a',8,8,2,2); dt1(g,'#fff',8,7); ln(g,'#ff7a2a',2,8,5,8,1); ln(g,'#ff7a2a',11,8,14,8,1); ln(g,'#ff7a2a',8,2,8,5,1); ln(g,'#ff7a2a',8,11,8,14,1); return true;
+  case 'ember_shard': ln(g,'#ff8a2a',8,1,4,10,3); ln(g,'#ff8a2a',8,1,12,10,3); ln(g,'#ffe08a',8,2,7,9,1); rc(g,'#c8441a',4,10,8,3); rc(g,'#7a2008',5,13,6,2); dt1(g,'#fff',8,3); dt1(g,'#fff',5,9); return true;
+  }
+  return false;
+}
+
+/* ---------- the volcano lord's brain ---------- */
+function drakeAI(e,dt,dx,dy,L,hb,pc,c,d,tc){
+  var ph2=e.hp<e.mhp*0.55, ph3=e.hp<e.mhp*0.25, sp=d.spd*(ph2?1.25:1), i;
+  if(ph2&&!e.p2){ e.p2=true; e.st='roar'; e.t=1.3; sfx('bossIn'); G.shake=6; summon('lavaslime',e.x-40,e.y+24); summon('lavaslime',e.x+40,e.y+24); summon('imp',e.x,e.y+40); toast('이그니스가 포효하며 불의 하수인을 불렀다!'); }
+  if(e.st==='roar'){ e.tele=1; if(e.t<=0){ e.tele=0; e.st='walk'; e.t=1.3; } tc(0.8); return; }
+  if(e.st==='walk'){
+    var ux=dx/L, uy=dy/L, k=0, want=70; e.mv=1; if(L>want+20) k=1; else if(L<want-20) k=-0.6; else { var sa=Math.atan2(dy,dx)+PI/2*(Math.floor(G.t/2.6)%2?1:-1); ux=Math.cos(sa); uy=Math.sin(sa); k=0.55; }
+    moveBox(e,ux*k*sp*dt,uy*k*sp*dt,hb.w,hb.h,false,false);
+    if(e.t<=0){ var r=R(); e.dx=dx/L; e.dy=dy/L;
+      if(r<0.27){ e.st='breath'; e.t=0.75; e.tele=1; sfx('tele'); }
+      else if(r<0.5){ e.st='rain'; e.t=0.6; e.tele=1; sfx('warn'); var nz=ph3?9:6; for(i=0;i<nz;i++) addZone(clamp(pc.x+(R()-.5)*150,24,G.m.w*T-24),clamp(pc.y+(R()-.5)*120,24,G.m.h*T-24),22,0.8+i*0.1,d.atk*0.85); addZone(pc.x,pc.y,22,0.8,d.atk*0.85); }
+      else if(r<0.74){ e.st='charge'; e.t=0.7; e.tele=1; addZone(e.x,e.y,0,0.7,0,{line:1,x2:e.x+e.dx*190,y2:e.y+e.dy*190,w:26}); sfx('charge'); }
+      else { e.st='nova'; e.t=1.0; e.tele=1; e.sA=R()*TAU; sfx('charge'); } }
+  }
+  else if(e.st==='breath'){ if(e.t<=0){ e.tele=0; var a=aimAt(e), n=ph2?9:7; for(i=0;i<n;i++) shootE(c.x,c.y,a+(i-(n-1)/2)*0.2,100,d.atk*0.62,'fire',3,4,{boss:1}); if(ph3) for(i=0;i<3;i++) shootE(c.x,c.y,a+(i-1)*0.5,72,d.atk*0.7,'fire',3,5,{boss:1,home:1}); sfx('zap'); e.st='rest'; e.t=0.8; } }
+  else if(e.st==='rain'){ if(e.t<=0){ e.tele=0; e.st='rest'; e.t=1.1; G.shake=Math.max(G.shake,3); } }
+  else if(e.st==='charge'){ e.tele=1; if(e.t<=0){ e.tele=0; e.st='dash'; e.t=0.55; } }
+  else if(e.st==='dash'){ e.mv=1; var f=bossMoved(e,e.dx*200*dt,e.dy*200*dt,hb.w,hb.h,false); if(f<0.35||e.t<=0){ e.st='rest'; e.t=0.8; G.shake=Math.max(G.shake,5); burst(e.x,e.y-12,16,'#ff8a2a',100,0.45); if(f<0.35) ring(e,ph2?14:10,64,d.atk*0.55,'fire',R()*TAU,3); } tc(1.6); return; }
+  else if(e.st==='nova'){ e.sS=(e.sS||0)-dt; if(e.sS<=0){ e.sS=ph3?0.11:0.16; e.sA+=0.5; for(var arm=0;arm<(ph3?4:3);arm++) shootE(c.x,c.y,e.sA+arm*TAU/(ph3?4:3),64,d.atk*0.5,'fire',3,5,{boss:1}); } if(e.t<=0){ e.tele=0; e.st='rest'; e.t=1.0; } }
+  else if(e.st==='rest'){ if(e.t<=0){ e.st='walk'; e.t=1.0+R()*0.8; } }
+  else { e.st='walk'; e.t=1; }
+  tc(1);
+}
+
+/* ---------- the land itself ---------- */
+REGION.volcano={id:'volcano',label:'화산',rec:'추천 Lv 26~30',seed:2468,music:'volcano',tint:[255,120,60,0.14],W:120,H:90,huge:1,
+  g0:BASALT,gp:ASHP,arenaG:OBSIDF,lakeG:LAVAG,wall:O.VWALL,pillar:O.LPIL,ringObj:O.SPIKE,nookObj:O.SPIKE,tent:O.TENTV,
+  arrive:{x:5.0,y:43.5},townPortal:{x:28,y:19},townBack:{x:28.0,y:20.8},portalObj:O.PORTAL_V,labelColor:'#ffb07a',
+  boss:'drake',
+  L:{camp:{x:3,y:38},roads:[[18,42,80,3],[57,12,3,31],[75,45,3,32],[30,60,3,26]],lake:[36,50,16,13],pillars:[[70,40],[70,48],[80,40],[80,48]],
+    arena:{x:100,y:35,w:16,h:20,gap:[[99,44],[99,45]],trig:{x:101,y:44,w:2,h:3},spawn:{x:110.2,y:44.5}},
+    nook:{walls:[[93,56],[94,56],[95,56],[96,56],[93,57],[93,58]],clr:[92,55,6,6]},
+    ridges:[[24,20,26,1],[62,20,2,18],[20,70,30,1],[84,60,2,22],[40,30,1,10],[100,70,14,1],[66,66,18,1]]},
+  merch:{k:'vmerch',n:'불꽃',stock:SHOP_VOLCANO,hello:'어서 와! 화산에선 뜨거운 장비가 제일이지!',bye:'타 죽지 않게 조심해!'},
+  cap:{k:'vcap',n:'철암',title:'화산 파수꾼',allDone:'덕분에 화산이 잠잠해졌네. 정말 고맙네!'},
+  kid:{k:'vkid',n:'재롱',tips:['동쪽 끝 검은 성채에는 화산의 군주 이그니스가 산대요! 불을 막 뿜는대요!','북서쪽 구석에 불을 다루는 대장장이가 숨어 있다는 소문이 있어요.','가운데 용암 호수 근처에서 가끔 불씨가 반짝여요. 뭘까요?','이 땅은 아주 커서 길을 잃기 쉬워요. 야영지 길을 따라가면 안전해요!','같은 서버를 고른 사람끼리는 서로 보여요. Y 키로 말풍선 채팅, 숫자 1~6으로 표정!']},
+  hidden:{k:'smith',n:'대장장이',flag:'vlh',shard:'ember_shard',weapon:'w_inferno',title:'불씨를 찾는 대장장이의 부탁',ring:{x0:8,y0:6,w:6,h:5},gap:[[10,10],[11,10]],npc:{x:10,y:8},approach:{x:10,y:11,w:2,h:3},
+    story:['(화로 앞에 쭈그리고 있던 노인이 고개를 든다) 사람이라니… 이 구석까지 용케 왔군.','나는 전설의 화염검 「이프리트」를 벼리던 대장장이일세. 하지만 불씨가 모자라서 끝내질 못했지.','첫째 불씨 조각은 용암 호수 북쪽 기슭에서 반짝이고 있다네.','둘째 조각은 검은 성채 문 오른쪽 아래, 가시 바위 틈에 숨겨져 있어.','마지막 조각은 이그니스의 둥지, 성채 깊은 곳 북동쪽 구석에 있다. 세 조각을 가져오면 검을 완성해 주마!'],
+    hint:'① 용암 호수 북쪽 기슭  ② 검은 성채 문 오른쪽 아래 가시 바위 틈  ③ 이그니스의 둥지 북동쪽 구석',
+    done:['세 조각이 모두 모였구나! 드디어…','(불씨 조각이 하나로 합쳐지며 화로가 환하게 타오른다)','「이프리트」가 완성됐네. 이 검은 이제 자네 것일세!'],after:'그 검으로 이 땅의 모든 불을 다스려 주게!',
+    chests:[[43,48],[94,57],[114,36]]},
+  spawns:[['lavaslime',26,19,42,3,86],['hellhound',24,43,64,3,86],['imp',22,65,84,3,86],['golem',20,85,98,3,86]],
+  extraChests:[[40,10,{coins:500,items:[['potionXL',2]]}],[70,80,{coins:600,items:[['etherL',2],['potionL',2]]}],[25,75,{coins:550,items:[['potionXL',2],['etherL',1]]}],[90,12,{coins:650,items:[['etherL',2],['potionXL',1]]}],[60,45,{coins:450,items:[['potionL',3]]}]],
+  quests:[
+    {id:'vc1',title:'용암 슬라임 소탕',kill:{k:'lavaslime',n:12},coins:1200,exp:500,items:[['potionXL',3]],
+      intro:['야영지 동쪽 들판이 용암 슬라임으로 가득 찼네. 밤마다 끓어오르는 소리가 시끄러워 잠을 못 자겠어.','슬라임 12마리만 처치해 주겠나?'],accept:'고맙네! 동쪽 길을 따라가면 바로 보일 걸세.',wait:'슬라임은 야영지 바로 동쪽에 많네.',done:'해냈구먼! 약속한 사례일세.',after:'다음 부탁도 들어주겠나?'},
+    {id:'vc2',title:'용암 핵 모으기',item:{id:'magma_core',n:4},dropFrom:'golem',coins:2200,exp:900,items:[['etherL',4]],
+      intro:['용암 골렘의 가슴에는 뜨거운 핵이 들어 있다네. 이걸로 야영지의 화로를 꺼지지 않게 할 수 있지.','핵 4개만 구해다 주게. 골렘은 아주 단단하니 조심하게!'],accept:'조심하게. 골렘은 사냥터 동쪽 끝에 있네.',wait:'핵이 아직 모자라네.',done:'굉장한 핵이야! 겨울 걱정은 없겠군.',after:'마지막으로 큰 부탁이 하나 있네.'},
+    {id:'vc3',title:'화산의 군주를 쓰러뜨려라',kill:{k:'drake',n:1},coins:5000,exp:3000,items:[['potionXL',5]],
+      intro:['동쪽 끝 검은 성채에는 화산의 군주 이그니스가 살고 있다네. 놈이 깨어난 뒤로 화산이 끓어오르고 있어.','이그니스를 쓰러뜨려 주게. 지금까지의 어떤 적보다 강하니 준비를 철저히 하게!'],accept:'자네라면 할 수 있을 걸세. 행운을 비네!',wait:'이그니스는 사냥터 동쪽 끝 검은 성채 안에 있네.',done:'이그니스를 쓰러뜨리다니! 자네는 진짜 전설일세!',after:'이 땅의 모두가 자네를 기억할 걸세.'}
+  ]};
+REGION.volcano.border=function(rng){ return rng()<0.7?O.LROCK:O.SPIKE; };
+REGION.volcano.scenery=function(r){ return r<0.03?O.LROCK:r<0.042?O.DEADT:r<0.05?O.SPIKE:r<0.062?O.EMBERS:0; };
+REGION.volcano.decor=function(m,cx,cy){ setO(m,cx+3,cy+9,O.EMBERS); setO(m,cx+6,cy+10,O.LROCK); setO(m,cx+2,cy+11,O.DEADT); };
+/* lava rivers and pools across the big field (kept away from the camp, the roads, the arena and the secret grove) */
+REGION.volcano.extra=function(m,rng,clr,occ){
+  var W=m.w, H=m.h, k, x, y, i, j;
+  function pool(cx,cy,rx,ry){ for(y=cy-ry;y<=cy+ry;y++) for(x=cx-rx;x<=cx+rx;x++){ if(x<4||y<4||x>=W-4||y>=H-4) continue; var dx=(x-cx)/rx, dy=(y-cy)/ry; if(dx*dx+dy*dy<=1+(rng()-.5)*0.35){ i=y*W+x; if(!occ[i]){ m.g[i]=LAVAG; m.o[i]=0; clr(x-1,y-1,3,3); } } } }
+  [[28,16,5,4],[48,24,6,4],[90,22,6,5],[110,18,5,4],[30,76,6,5],[58,72,7,5],[96,78,6,5],[12,60,4,5],[66,52,4,3],[104,62,5,4],[78,8,5,3],[18,30,4,4]].forEach(function(p){ pool(p[0],p[1],p[2],p[3]); });
+  /* two winding rivers: they only stop where something is already reserved, so every part of the land stays reachable around them */
+  function river(x0,y0,len,ymin,ymax){ var cy=y0, cx, kk, ii; for(cx=x0;cx<x0+len;cx++){ if(rng()<0.3) cy+=rng()<0.5?1:-1; cy=Math.max(ymin,Math.min(ymax,cy)); for(kk=0;kk<2;kk++){ ii=(cy+kk)*W+cx; if(cx>=4&&cx<W-4&&!occ[ii]){ m.g[ii]=LAVAG; m.o[ii]=0; } } } }
+  river(20,9,60,6,13); river(34,84,60,77,85);
+};
+MAPDEF.volcano=function(){ return buildRegionMap('volcano'); };
+REGIONS_ON.push('volcano');
 /* ===== nickname on the title screen (+ developer start with the secret nickname) ===== */
 var DEV_NICK='ੳੳੳ', NICK_KEY='jonghyun_rpg_nick', DEV_NAME='개발자';
 function loadNickPref(){ try{ return localStorage.getItem(NICK_KEY)||''; }catch(e){ return ''; } }
@@ -2821,7 +3233,7 @@ function netJoin(m){
 function netOnMap(m){
   document.body.classList.toggle('inmp',!!m.mp); syReset();
   $('emoBar').hidden=true; $('chatBar').hidden=true; $('chatLog').innerHTML=''; NET_CHAT_LOG.length=0; emoCd=0; P.emoT=0; P.bubT=0;
-  if(!m.mp){ if(Net.want) Net.leave(); $('netSt').textContent=''; return; }
+  if(!m.mp){ if(Net.want) Net.leave(); $('netSt').textContent=''; ptReset(); return; }
   if(G.netAsked&&G.netOn) netJoin(m);
   netStT=0;
 }
@@ -2857,7 +3269,8 @@ function closeChat(){ $('chatBar').hidden=true; try{ $('chatIn').blur(); }catch(
 function renderChatLog(){ var box=$('chatLog'); box.innerHTML=''; NET_CHAT_LOG.forEach(function(l){ var d=el('div',l.me?'me':'',''); d.appendChild(el('b',null,l.n+' ')); d.appendChild(document.createTextNode(l.t)); box.appendChild(d); }); }
 function logChat(name,text,me){ NET_CHAT_LOG.push({n:name,t:text,me:me,age:0}); while(NET_CHAT_LOG.length>4) NET_CHAT_LOG.shift(); renderChatLog(); }
 function sendChat(){
-  var t=cleanText($('chatIn').value,30); closeChat(); if(!t) return;
+  var t=cleanText($('chatIn').value,34); closeChat(); if(!t) return;
+  var pm=/^\/(p|ㅍ)\s+(.+)$/i.exec(t); if(pm){ ptChat(pm[2]); return; } t=t.slice(0,30);
   if(!Net.chat(t)){ toast('서버에 연결되면 보낼 수 있어요'); return; }
   P.bub=t; P.bubT=5; logChat(netNick(),t,true);
 }
@@ -2873,13 +3286,21 @@ function buildEmoBar(){
   EMO.forEach(function(c,k){ var b=el('button','sq'); var im=new Image(); im.src=c.toDataURL('image/png'); im.style.width='24px'; im.style.height='24px'; im.style.imageRendering='pixelated'; b.appendChild(im); b.setAttribute('aria-label','표정 '+(k+1)); b.addEventListener('click',function(){ doEmote(k); }); bar.appendChild(b); });
 }
 /* ---- every frame ---- */
+function netState(){ return {x:P.x,y:P.y,d:P.dir,f:P.mv?[1,0,2,0][Math.floor(P.anim*9)&3]:0,a:S.eq.a||'a_tee',r:P.roll>0,s:P.swing>0,hp:clamp(S.hp/netMhp,0,1),pt:PT.id,tt:jobTitle(),jb:jobId()||''}; }
+/* a hidden tab gets no animation frames: keep telling the others that we are here, and when we hide or show up again say so at once */
+function netBeat(dt,force){
+  if(!G.netOn||!G.m||!G.m.mp||!S) return; if(force){ Net.lastSent=''; Net.sendT=0; Net.hbT=9; }
+  Net.update(dt,netState());
+}
+setInterval(function(){ if(Net.hid()) { try{ netBeat(1); }catch(e){} } },1000);
+document.addEventListener('visibilitychange',function(){ try{ netBeat(0.001,true); }catch(e){} });
 function netTick(dt){
   var m=G.m; if(emoCd>0) emoCd-=dt; if(P.bubT>0) P.bubT-=dt; if(P.emoT>0) P.emoT-=dt;
   if(!m||!m.mp){ return; }
   if(!G.netAsked&&G.mode==='play'&&!netCtx) openNetPanel({rid:m.region,warp:false});
-  syTick(dt);
+  syTick(dt); ptTick(dt);
   if(G.netOn){
-    Net.update(dt,{x:P.x,y:P.y,d:P.dir,f:P.mv?[1,0,2,0][Math.floor(P.anim*9)&3]:0,a:S.eq.a||'a_tee',r:P.roll>0,s:P.swing>0,hp:clamp(S.hp/netMhp,0,1)});
+    Net.update(dt,netState());
   }
   netStT-=dt; if(netStT<=0){ netStT=0.5; netMhp=stats().maxhp; var t=G.netOn?Net.label():'멀티 꺼짐 (혼자 플레이)'; if($('netSt').textContent!==t) $('netSt').textContent=t; $('netSt').className=G.netOn?Net.status:'off';
     var rm=false; NET_CHAT_LOG.forEach(function(l){ l.age+=0.5; }); while(NET_CHAT_LOG.length&&NET_CHAT_LOG[0].age>9){ NET_CHAT_LOG.shift(); rm=true; } if(rm) renderChatLog(); }
@@ -2929,18 +3350,87 @@ function drawOverlayText(){
   (m.labels||[]).forEach(function(l){ var sx=(l.x-camx)*k, sy=(l.y-camy)*k; if(sx<-90||sy<-30||sx>canvas.width+90||sy>canvas.height+30) return; drawTag(sx,sy,l.t,l.c||'#fff',fs*0.9,DPR); });
   if(m.mp){
     var tagY=function(py){ return (py-24-camy)*k; };
-    for(var id in Net.peers){ if(!Net.peers.hasOwnProperty(id)) continue; var p=Net.peers[id], sx=(p.x-camx)*k; if(sx<-60||sx>canvas.width+60) continue; drawTag(sx,tagY(p.y),p.n,'#9fe8ff',fs,DPR); if(p.bubT>0&&p.bub) drawBubble(sx,tagY(p.y)-fs*1.3,p.bub,fs,DPR); }
-    if(G.netOn&&Net.status==='online'&&!P.dead){ var mx=(P.x-camx)*k; drawTag(mx,tagY(P.y),netNick(),'#ffe08a',fs,DPR); if(P.bubT>0&&P.bub) drawBubble(mx,tagY(P.y)-fs*1.3,P.bub,fs,DPR); }
+    for(var id in Net.peers){ if(!Net.peers.hasOwnProperty(id)) continue; var p=Net.peers[id], sx=(p.x-camx)*k; if(sx<-60||sx>canvas.width+60) continue; if(p.tt) drawTag(sx,tagY(p.y)-fs*1.05,'「'+p.tt+'」','#d8c8ff',fs*0.8,DPR); drawTag(sx,tagY(p.y),p.n,(PT.id&&p.pt===PT.id)?'#8dffa0':'#9fe8ff',fs,DPR); if(p.bubT>0&&p.bub) drawBubble(sx,tagY(p.y)-fs*1.3,p.bub,fs,DPR); }
+    if(G.netOn&&Net.status==='online'&&!P.dead){ var mx=(P.x-camx)*k; if(jobTitle()) drawTag(mx,tagY(P.y)-fs*1.05,'「'+jobTitle()+'」','#d8c8ff',fs*0.8,DPR); drawTag(mx,tagY(P.y),netNick(),'#ffe08a',fs,DPR); if(P.bubT>0&&P.bub) drawBubble(mx,tagY(P.y)-fs*1.3,P.bub,fs,DPR); }
     else if(P.bubT>0&&P.bub&&!P.dead){ drawBubble((P.x-camx)*k,tagY(P.y),P.bub,fs,DPR); }
   }
   ctx.restore();
 }
+/* ===== party: invite a player in the same land, see each other's health, bonus experience, party chat (/p hello) ===== */
+var PT={id:'',inv:null,last:'',aloneT:0,uiT:0,hudKey:''}, PT_MAX=4;
+function ptReset(){ PT.id=''; PT.inv=null; PT.last=''; PT.aloneT=0; ptHud(true); }
+function ptOn(){ return !!(G.netOn&&G.m&&G.m.mp&&Net.status==='online'); }
+function ptMembers(){ var a=[], k, p; if(!PT.id) return a; for(k in Net.peers){ if(!Net.peers.hasOwnProperty(k)) continue; p=Net.peers[k]; if(p.pt===PT.id) a.push(p); } return a; }
+function partySize(){ return PT.id?ptMembers().length+1:1; }
+function partyBonus(){ if(!PT.id) return 1; var n=0; ptMembers().forEach(function(p){ if(dist(p.x,p.y,P.x,P.y)<700) n++; }); return 1+0.12*Math.min(3,n); }
+function ptLeader(){ var best={id:Net.id,b:Net.joinT}; ptMembers().forEach(function(p){ if(p.b!==undefined&&p.b<best.b) best={id:p.id,b:p.b}; }); return best.id; }
+function ptBeat(){ try{ netBeat(0.001,true); }catch(e){} }
+function ptInvite(id){
+  var p=Net.peers[id]; if(!ptOn()||!p) return; if(partySize()>=PT_MAX){ toast('파티는 '+PT_MAX+'명까지예요'); return; } if(p.pt){ toast(p.n+'님은 이미 파티가 있어요'); return; }
+  if(!PT.id) PT.id=Math.random().toString(36).slice(2,8); Net.publish({t:'pi',to:id,pid:PT.id,n:netNick()}); toast(p.n+'님에게 파티 초대를 보냈어요'); sfx('sel'); ptBeat(); ptHud(true);
+}
+function ptAccept(){ var iv=PT.inv; if(!iv||Date.now()>iv.exp){ PT.inv=null; ptHud(true); return; } PT.id=iv.pid; PT.inv=null; PT.aloneT=0; toast('파티에 들어왔어요!'); sfx('lvup'); ptBeat(); ptHud(true); }
+function ptDecline(){ PT.inv=null; ptHud(true); }
+function ptLeave(){ if(!PT.id) return; PT.id=''; PT.last=''; toast('파티를 나왔어요'); ptBeat(); ptHud(true); }
+function ptKick(id){ if(ptLeader()!==Net.id){ toast('파티장만 내보낼 수 있어요'); return; } Net.publish({t:'pk',to:id}); toast('파티원을 내보냈어요'); }
+function ptChat(text){ text=cleanText(text,30); if(!text) return; if(partySize()<2){ toast('파티가 없어요. 파티 창에서 초대해 보세요'); return; } Net.publish({t:'pc',m:text,n:netNick()}); logChat('[파티] '+netNick(),text,true); }
+function ptRecv(pr,m){
+  if(m.t==='pi'){
+    if(m.to!==Net.id||typeof m.pid!=='string'||m.pid.length>8||m.pid.length<3) return; if(partySize()>1) return; if(PT.inv&&Date.now()<PT.inv.exp&&PT.inv.from!==pr.id) return;
+    PT.inv={from:pr.id,pid:m.pid,n:pr.n,exp:Date.now()+25000}; toast(pr.n+'님이 파티에 초대했어요!',3200); sfx('sel'); ptHud(true);
+  } else if(m.t==='pk'){
+    if(m.to===Net.id&&PT.id&&pr.pt===PT.id&&pr.id===ptLeader()){ PT.id=''; PT.last=''; toast('파티에서 내보내졌어요'); ptBeat(); ptHud(true); }
+  } else if(m.t==='pc'){
+    if(PT.id&&pr.pt===PT.id){ var t=cleanText(m.m,30); if(!t) return; pr.bub=t; pr.bubT=5; logChat('[파티] '+pr.n,t,false); }
+  }
+}
+function ptTick(dt){
+  if(!ptOn()){ if(PT.id||PT.inv) ptReset(); return; }
+  var now=Date.now(); if(PT.inv&&now>PT.inv.exp){ PT.inv=null; ptHud(true); }
+  if(PT.id){ var ms=ptMembers(), key=ms.map(function(p){ return p.id; }).sort().join(',');
+    if(key!==PT.last){ var old=PT.last?PT.last.split(','):[], nw=key?key.split(','):[]; nw.forEach(function(i){ if(old.indexOf(i)<0&&Net.peers[i]) toast(Net.peers[i].n+'님이 파티에 들어왔어요'); }); old.forEach(function(i){ if(nw.indexOf(i)<0) toast((Net.peers[i]?Net.peers[i].n:'파티원')+'님이 파티를 떠났어요'); }); PT.last=key; }
+    if(!ms.length){ PT.aloneT+=dt; if(PT.aloneT>20){ PT.id=''; PT.last=''; PT.aloneT=0; ptBeat(); ptHud(true); } } else PT.aloneT=0; }
+  PT.uiT-=dt; if(PT.uiT<=0){ PT.uiT=0.3; ptHud(false); }
+  if(G.mode==='menu'&&menuTab==='party'){ PT.rt=(PT.rt||0)+dt; if(PT.rt>1){ PT.rt=0; renderMenu(); } } else PT.rt=0;
+}
+/* HUD: health bars of the party and the invitation box */
+function ptHud(force){
+  var box=$('ptHud'), inv=$('ptInv'); if(!box||!inv) return;
+  var ms=PT.id?ptMembers():[], on=ptOn(), key=(on?'1':'0')+'|'+(PT.inv?PT.inv.from:'')+'|'+ms.map(function(p){ return p.id+':'+Math.round(p.hp*20)+':'+p.n; }).join(',')+'|'+Math.round(S?S.hp/stats().maxhp*20:0);
+  if(!force&&key===PT.hudKey) return; PT.hudKey=key;
+  box.innerHTML=''; if(on&&ms.length){ var hd=el('div','pth','파티 '+(ms.length+1)+'명'); box.appendChild(hd);
+    ms.forEach(function(p){ var r=el('div','ptm'); r.appendChild(el('b',null,p.n)); var b=el('div','bar'), i=document.createElement('i'); i.style.width=Math.round(clamp(p.hp,0,1)*100)+'%'; i.style.background=p.hp>0.5?'#58c060':p.hp>0.25?'#e0b030':'#d04040'; b.appendChild(i); r.appendChild(b); box.appendChild(r); }); }
+  if(PT.inv&&on){ inv.hidden=false; $('ptInvT').textContent=PT.inv.n+'님이 파티에 초대했어요'; } else inv.hidden=true;
+}
+/* menu tab */
+function renderPartyTab(body){
+  if(!ptOn()){ body.appendChild(el('div','hint','파티는 온라인 멀티플레이 지역(눈산·사막·화산)에서 접속해 있을 때 쓸 수 있어요.')); return; }
+  if(PT.inv){ var c=el('div','qcard'); c.appendChild(el('h4',null,PT.inv.n+'님의 파티 초대')); var yes=el('button','bigbtn','수락'), no=el('button','bigbtn alt','거절'); yes.style.marginRight='8px'; yes.addEventListener('click',function(){ ptAccept(); renderMenu(); }); no.addEventListener('click',function(){ ptDecline(); renderMenu(); }); c.appendChild(yes); c.appendChild(no); body.appendChild(c); }
+  var ms=PT.id?ptMembers():[], lead=ptLeader(), me=el('div','qcard'); me.appendChild(el('h4',null,ms.length?'내 파티 ('+(ms.length+1)+'/'+PT_MAX+')':'아직 파티가 없어요'));
+  var st=stats(), jt=jobDef(); me.appendChild(el('div',null,'나: '+netNick()+(jt?' · '+jt.n:'')+' · HP '+Math.ceil(S.hp)+'/'+st.maxhp+(lead===Net.id&&ms.length?'  (파티장)':'')));
+  ms.forEach(function(p){ var row=el('div',null,p.n+(p.jb&&JOBS[p.jb]?' · '+JOBS[p.jb].n:'')+(p.tt?' 「'+p.tt+'」':'')+' · HP '+Math.round(clamp(p.hp,0,1)*100)+'%'+(lead===p.id?'  (파티장)':'')); if(lead===Net.id){ var k=el('button','bigbtn alt','내보내기'); k.style.marginLeft='8px'; k.style.padding='2px 10px'; k.addEventListener('click',function(){ ptKick(p.id); renderMenu(); }); row.appendChild(k); } me.appendChild(row); });
+  if(ms.length) me.appendChild(el('div','hint','파티원이 가까이(약 40칸 이내) 있으면 처치 경험치가 12%씩(최대 +36%) 더 들어와요. 채팅창에 「/p 안녕」처럼 쓰면 파티 채팅이에요.'));
+  if(PT.id){ var lv=el('button','bigbtn alt','파티 나가기'); lv.style.marginTop='8px'; lv.addEventListener('click',function(){ ptLeave(); renderMenu(); }); me.appendChild(lv); }
+  body.appendChild(me);
+  body.appendChild(el('div','hint','같은 땅에 있는 사람 (눌러서 초대)'));
+  var any=false; for(var k in Net.peers){ if(!Net.peers.hasOwnProperty(k)) continue; (function(p){ if((PT.id&&p.pt===PT.id)) return; any=true;
+    var c=el('div','qcard'); var h=el('h4',null,p.n+(p.jb&&JOBS[p.jb]?' · '+JOBS[p.jb].n:'')+(p.tt?' 「'+p.tt+'」':'')+(p.pt?'  (다른 파티)':'')); c.appendChild(h);
+    if(!p.pt&&partySize()<PT_MAX){ c.style.cursor='pointer'; c.appendChild(el('div','hint','눌러서 파티 초대')); c.addEventListener('click',function(){ ptInvite(p.id); renderMenu(); }); } body.appendChild(c); })(Net.peers[k]); }
+  if(!any) body.appendChild(el('div','hint','지금은 주변에 다른 사람이 없어요.'));
+}
+function ptOpenTab(){ if(G.mode!=='play'||!G.m||!G.m.mp) return; openMenu(); menuTab='party'; renderMenu(); }
 /* ===== multiplayer: shared monsters AND shared boss fights =====
    The OLDEST player in the room (earliest join) runs everything that fights back: hunting-ground monsters, the boss and its helpers.
    Everybody else shows the very same ones from the host's snapshots, sends their hits to the host, sees the same bullets and
    warning circles, and gets kill rewards for themselves. If nobody else is around nothing here does anything. */
-var SY={on:false,host:true,px:{},lastN:0,snapT:0,n:0,kinds:null,range:300,rewardRange:380};
-function syReset(){ SY.on=false; SY.host=true; SY.px={}; SY.lastN=0; SY.snapT=0; SY.n=0; G.noHurt=false; G.shared=false; G.pReal=null; G.sealed=false; G.sealT=0; G.bsCd=0; }
+var SY={on:false,host:true,hid:'',snapAt:0,px:{},lastN:0,snapT:0,n:0,kinds:null,range:300,rewardRange:380};
+function syReset(){ SY.on=false; SY.host=true; SY.hid=''; SY.snapAt=0; SY.px={}; SY.lastN=0; SY.snapT=0; SY.n=0; G.noHurt=false; G.shared=false; G.pReal=null; G.sealed=false; G.sealT=0; G.bsCd=0; }
+/* the little text in the corner: who runs the monsters, how many there are, and a warning when the host goes quiet */
+function syInfo(){
+  if(!SY.on) return ''; var n=0; G.ents.forEach(function(e){ if(!e.dead&&!syLocal(e)) n++; });
+  if(SY.host) return ' · 방장 · 몹 '+n;
+  return Date.now()-SY.snapAt>4000?' · 참가 · ⚠ 방장 신호 없음':' · 참가 · 몹 '+n;
+}
 function syLocal(e){ return e.k==='rbclone'; }
 function syKinds(){ if(!SY.kinds) SY.kinds=Object.keys(EN); return SY.kinds; }
 function syOnline(){ var m=G.m; return !!(G.netOn&&m&&m.mp&&m.hunt&&Net.status==='online'&&Net.count()>0); }
@@ -2950,6 +3440,8 @@ function syPlayers(){
   if(G.netOn) for(k in Net.peers){ if(!Net.peers.hasOwnProperty(k)) continue; p=Net.peers[k]; if(!p.fresh&&p.hp>0.001) a.push({x:p.dx,y:p.dy,me:false}); }
   return a;
 }
+/* with friends around, ordinary monsters take less damage per hit (+40% toughness per extra player, up to 4 players) */
+function syMobMul(){ return 1+0.4*(Math.min(4,Net.count()+1)-1); }
 function syNear(x,y,r){ var a=syPlayers(); for(var i=0;i<a.length;i++) if(dist(a[i].x,a[i].y,x,y)<r) return true; return false; }
 function syTarget(e){
   var a=syPlayers(), best=null, bd=1e9, i, q, d, pass, boss=!!EN[e.k].boss;
@@ -2984,11 +3476,16 @@ function syPromote(){
   var mx=nid;
   G.ents.forEach(function(e){ if(e.dead||!e.remote) return; e.remote=false; e.aggro=false; e.hx=e.x; e.hy=e.y; e.kx=e.ky=0; e.st=EN[e.k].boss?'walk':'idle'; e.t=EN[e.k].boss?1:R()*2; e.cd=0.6+R(); e.frozen=0; e.tele=0; e.charge=0; if(e.id>=mx) mx=e.id+1; });
   nid=mx+1000; SY.px={};
+  /* the old host kept every monster of the hunting ground, but only the ones near players ever reached us: refill the empty spawn points soon */
+  var m=G.m; if(m&&m.hunt&&m.spawns){ var q=G.respawnQ||(G.respawnQ=[]);
+    m.spawns.forEach(function(s){ var c=tpx(s.tx,s.ty), have=false, i; for(i=0;i<G.ents.length&&!have;i++){ var e=G.ents[i]; if(!e.dead&&e.k===s.k&&e.hx!==undefined&&Math.abs(e.hx-c.x)<14&&Math.abs(e.hy-c.y)<14) have=true; }
+      if(!have) q.push({t:1+R()*7,k:s.k,x:c.x,y:c.y}); }); }
 }
 function syCheckHost(){
   if(!syOnline()){ if(SY.on){ SY.on=false; if(!SY.host){ SY.host=true; syPromote(); } } return; }
-  var iAm=Net.hostId()===Net.id;
-  if(!SY.on){ SY.on=true; SY.host=iAm; SY.lastN=0; if(!iAm) syDropReal(); return; }
+  var hid=Net.hostId(), iAm=hid===Net.id;
+  if(hid!==SY.hid){ SY.hid=hid; SY.lastN=0; SY.snapAt=Date.now(); } /* a new host counts its snapshots from 1 again */
+  if(!SY.on){ SY.on=true; SY.host=iAm; SY.lastN=0; SY.snapAt=Date.now(); if(!iAm) syDropReal(); return; }
   if(iAm!==SY.host){ SY.host=iAm; if(iAm) syPromote(); else syDropReal(); }
 }
 
@@ -3036,7 +3533,7 @@ function sySend(){
 }
 function syKillMsg(e){ Net.publish({t:'k',e:e.id,k:e.k,x:Math.round(e.x),y:Math.round(e.y)}); }
 /* bullets and warning circles made during one frame leave as ONE message (a boss storm is dozens a second) */
-var SY_BKINDS=['orb','chalk','snow','sand','spine'], syBq=[], syZq=[];
+var SY_BKINDS=['orb','chalk','snow','sand','spine','fire'], syBq=[], syZq=[];
 function syBullet(x,y,ang,spd,dmg,kind,r,life,extra){
   var ki=SY_BKINDS.indexOf(kind); if(ki<0) ki=0; var f=extra?((extra.boss?1:0)|(extra.home?2:0)|(extra.ghost?4:0)):0;
   if(syBq.length<60) syBq.push([Math.round(x*10)/10,Math.round(y*10)/10,Math.round(ang*1000)/1000,Math.round(spd),Math.round(dmg*10)/10,ki,r||3,life||4,f]);
@@ -3051,7 +3548,7 @@ function syFlush(){
 
 /* ---- guests: what the host tells us ---- */
 function syRecvSnap(m){
-  if(!(m.n>SY.lastN)) return; SY.lastN=m.n; var list=m.s; if(!Array.isArray(list)) return;
+  if(!(m.n>SY.lastN)) return; SY.lastN=m.n; SY.snapAt=Date.now(); var list=m.s; if(!Array.isArray(list)) return;
   var kinds=syKinds(), seen={}, i, a, e, k;
   for(i=0;i<list.length&&i<120;i++){
     a=list[i]; if(!Array.isArray(a)) continue;
@@ -3108,6 +3605,7 @@ function syRecvFx(m){
 /* a guest stepped onto the boss trigger: the host wakes the boss (an already beaten boss comes back, like re-entering the area) */
 function syRecvBossStart(){ if(!SY.host||G.boss) return; startBoss(true); }
 Net.onsync=function(pr,m){
+  if(m.t==='pi'||m.t==='pk'||m.t==='pc'){ ptRecv(pr,m); return; }
   if(!G.m||!G.m.mp) return; syCheckHost(); if(!SY.on) return;
   var fromHost=(pr.id===Net.hostId());
   if(m.t==='m'){ if(fromHost&&!SY.host) syRecvSnap(m); }
@@ -3122,7 +3620,7 @@ Net.onsync=function(pr,m){
 var lastTs=0, errCount=0, hudT=0;
 function updatePlay(dt){
   var m=G.m; if(!$('dlg').hidden) $('dlg').hidden=true;
-  updatePlayer(dt); if(G.mode!=='play'&&G.mode!=='cine') { if(G.mode==='dialog'||G.mode==='menu'||G.mode==='shop') return; }
+  updatePlayer(dt); jobTick(dt); if(G.mode!=='play'&&G.mode!=='cine') { if(G.mode==='dialog'||G.mode==='menu'||G.mode==='shop') return; }
   updateEnemies(dt); updateBullets(dt); updateZones(dt); updatePicks(dt); updateFx(dt); regionTick(dt); if(m.mp) netInput();
   G.guide=computeGuide();
   var fx=P.x, fy=P.y-8; if(G.boss&&!G.boss.dead){ fx+=clamp((G.boss.x-P.x)*0.4,-vw*0.24,vw*0.24); fy+=clamp((G.boss.y-12-fy)*0.4,-vh*0.2,vh*0.2); }
@@ -3163,10 +3661,10 @@ function titleScene(){
   S=newSave(); G.m=buildMap('town'); G.ents=[]; var p=tpx(28,24); P.x=p.x; P.y=p.y; P.dir=0; G.mode='title'; titleCam(0);
 }
 function boot(){
-  document.body.classList.add('nosub','nosw'); buildGuide(); buildTiles(); buildPeople(); buildMonsters(); buildRegionTiles(); buildRegionMonsters(); applyDifficulty(); buildEmotes(); buildEmoBar(); buildPickups(); initView(); bindUi(); titleScene(); refreshTitle(); setMusic('title');
+  document.body.classList.add('nosub','nosw'); buildGuide(); buildTiles(); buildPeople(); buildMonsters(); buildRegionTiles(); buildRegionMonsters(); buildVolcanoArt(); applyDifficulty(); buildEmotes(); buildEmoBar(); buildPickups(); initView(); bindUi(); titleScene(); refreshTitle(); setMusic('title');
   if(!window.__NOLOOP) requestAnimationFrame(frame);
 }
-window.__rpg={summon:summon,arenaPos:arenaPos,foreignZone:foreignZone,SY:SY,syPlayers:syPlayers,updateEnemy:updateEnemy,Net:Net,REGION:REGION,netInput:netInput,netPanelGo:netPanelGo,openChat:openChat,sendChat:sendChat,doEmote:doEmote,G:G,P:P,get S(){ return S; },set S(v){ S=v; },step:step,render:render,loadMap:loadMap,buildMap:buildMap,mkEnemy:mkEnemy,newGame:newGame,newSave:newSave,stats:stats,startGame:startGame,hurtEnemy:hurtEnemy,killEnemy:killEnemy,solidT:solidT,moveBox:moveBox,tpx:tpx,runScript:runScript,openMenu:openMenu,openShop:openShop,bossAI:bossAI,startBoss:startBoss,gainExp:gainExp,saveGame:saveGame,readSave:readSave,continueGame:continueGame,addItem:addItem,computeSolid:computeSolid,refreshHud:refreshHud,EN:EN,ITEMS:ITEMS,MAPDEF:MAPDEF,resize:resize,press:press,release:release,stick:stick,warpTo:warpTo,unlockDoor:unlockDoor,hurtPlayer:hurtPlayer,doAttack:doAttack,doSub:doSub,doSpin:doSpin,equipItem:equipItem,useItem:useItem,setBossBar:setBossBar,findInteract:findInteract,talkChief:talkChief,toTitle:toTitle,startIntro:startIntro,endIntro:endIntro,renderIntro:renderIntro,IN:IN,subOwned:subOwned,computeGuide:computeGuide,trackKey:trackKey,autoTarget:autoTarget,jongSprite:jongSprite,towerDoor:towerDoor,startEnding:startEnding,endMemory:endMemory,rainbowSprite:rainbowSprite,SPR:SPR};
+window.__rpg={PT:PT,ptInvite:ptInvite,ptAccept:ptAccept,ptDecline:ptDecline,ptLeave:ptLeave,ptKick:ptKick,ptMembers:ptMembers,partySize:partySize,partyBonus:partyBonus,ptLeader:ptLeader,jobPlaceMasters:jobPlaceMasters,JOB_SPOTS:JOB_SPOTS,JOBS:JOBS,JB:JB,jobAdvance:jobAdvance,jobSkill:jobSkill,jobMasterTalk:jobMasterTalk,msLv:msLv,masteryGain:masteryGain,jobId:jobId,summon:summon,arenaPos:arenaPos,foreignZone:foreignZone,SY:SY,syPlayers:syPlayers,updateEnemy:updateEnemy,Net:Net,REGION:REGION,netInput:netInput,netPanelGo:netPanelGo,openChat:openChat,sendChat:sendChat,doEmote:doEmote,G:G,P:P,get S(){ return S; },set S(v){ S=v; },step:step,render:render,loadMap:loadMap,buildMap:buildMap,mkEnemy:mkEnemy,newGame:newGame,newSave:newSave,stats:stats,startGame:startGame,hurtEnemy:hurtEnemy,killEnemy:killEnemy,solidT:solidT,moveBox:moveBox,tpx:tpx,runScript:runScript,openMenu:openMenu,openShop:openShop,bossAI:bossAI,startBoss:startBoss,gainExp:gainExp,saveGame:saveGame,readSave:readSave,continueGame:continueGame,addItem:addItem,computeSolid:computeSolid,refreshHud:refreshHud,EN:EN,ITEMS:ITEMS,MAPDEF:MAPDEF,resize:resize,press:press,release:release,stick:stick,warpTo:warpTo,unlockDoor:unlockDoor,hurtPlayer:hurtPlayer,doAttack:doAttack,doSub:doSub,doSpin:doSpin,equipItem:equipItem,useItem:useItem,setBossBar:setBossBar,findInteract:findInteract,talkChief:talkChief,toTitle:toTitle,startIntro:startIntro,endIntro:endIntro,renderIntro:renderIntro,IN:IN,subOwned:subOwned,computeGuide:computeGuide,trackKey:trackKey,autoTarget:autoTarget,jongSprite:jongSprite,towerDoor:towerDoor,startEnding:startEnding,endMemory:endMemory,rainbowSprite:rainbowSprite,SPR:SPR};
 /* debugging helpers used by the tests */
 function dbgOverview(id,scale){
   var m=G.m; scale=scale||1; var c=cv(m.w*T,m.h*T), g=G2(c);
