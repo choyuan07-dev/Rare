@@ -2462,7 +2462,7 @@ function bindUi(){
   document.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 }
 /* ===== difficulty: one place to tune how hard the game is ===== */
-var BUILD='r44';
+var BUILD='r45';
 var DIFF={
   hpMin:1.25, hpMax:1.45,   /* ordinary monsters: weak ones get the small number, strong ones the big one */
   atk:1.25,                 /* ordinary monster damage */
@@ -4457,7 +4457,7 @@ function kdAfterHit(e){
   if(e.k!=='fusion'||e.dead) return;
   var th=e.mhp/3, lo=e.mhp/11;
   if(!e.sh3&&e.hp<=th){ e.sh3=1; e.hp=th; e.shield=1; e.st='rest'; e.t=1.2; e.tele=0; G.shake=7; G.flash=0.5; sfx('bossIn'); burst(e.x,e.y-30,40,'#9fe8ff',130,0.8); toast('방어막! 단검을 던져 보세요',4200); try{ Net.publish({t:'kv',v:'sh1'}); }catch(x){} setBossBar(EN.fusion.n,e.hp/e.mhp); return; }
-  if(e.sh3&&!e.shield&&!e.dragon&&e.hp<=lo){ e.hp=lo; e.dragon=1; e.invT=999; e.tele=0; setBossBar(EN.fusion.n,e.hp/e.mhp); try{ Net.publish({t:'kv',v:'dragon'}); }catch(x2){} kdFinaleStart(); }
+  if(e.sh3&&!e.shield&&!e.dragon&&e.hp<=lo&&!S.flags.kmem){ /* (inside the memory of the trials it just falls: no dragon flight, no ending film) */ e.hp=lo; e.dragon=1; e.invT=999; e.tele=0; setBossBar(EN.fusion.n,e.hp/e.mhp); try{ Net.publish({t:'kv',v:'dragon'}); }catch(x2){} kdFinaleStart(); }
 }
 function kdShieldBreak(e){
   if(!e||!(e.shield>0)) return; e.shield=0; e.st='rest'; e.t=2.6; G.shake=7; G.flash=0.5; sfx('crit'); burst(e.x,e.y-30,46,'#9fe8ff',150,0.9); toast('방어막이 깨졌다!',3600);
@@ -5345,12 +5345,14 @@ function kdBossEnd(){ var had=S.inv.potionK|0; KD.fight=null; S.inv.potionK=0; i
 function kdBossDown(e){
   var d=EN[e.k]; if(!d||!d.kingdom||!d.boss) return false; var m=G.m; kdBossEnd(); setMusic(m.music); sfx('bell');
   var n={k_yeti:2,k_pharaoh:3}[e.k];
-  if(n){ spawnPick('item',e.x,e.y+6,1,'k_gate'+n); toast('보스를 쓰러뜨렸다! 열쇠를 주워 동쪽의 큰 대문을 열자 (진행이 저장됐어요)',4200); }
-  else if(e.k==='k_drake'){ S.flags.kg4=1; var t=m.gate&&m.gate[4]; if(t) kdOpenGate(m,4,t); toast('이그니스가 쓰러졌다! 동쪽의 문이 열렸다 (진행이 저장됐어요)',4200); if(S.flags.kmem) kdMemDone(); }
+  if(n&&S.flags.kmem) kdMemNext(e,n);
+  else if(n){ spawnPick('item',e.x,e.y+6,1,'k_gate'+n); toast('보스를 쓰러뜨렸다! 열쇠를 주워 동쪽의 큰 대문을 열자 (진행이 저장됐어요)',4200); }
+  else if(e.k==='k_drake'){ S.flags.kg4=1; var t=m.gate&&m.gate[4]; if(t) kdOpenGate(m,4,t); toast('이그니스가 쓰러졌다! 동쪽의 문이 열렸다 (진행이 저장됐어요)',4200); if(S.flags.kmem) kdMemNext(e,0); }
+  else if(e.k==='fusion'&&S.flags.kmem){ toast('종말의 그림자가 흩어졌다…',3600); kdMemDone(); }
   KD.heal=1; saveGame(true); return true;
 }
 function kdWard(e,dmg){ /* one player alone cannot dent the kingdom's monsters */
-  var d=EN[e.k]; if(!d||!d.kingdom||!kdSolo()) return dmg;
+  var d=EN[e.k]; if(!d||!d.kingdom||!kdSolo()||S.flags.kmem) return dmg; /* inside the memory even one fighter can win */
   if(KD.wardT<=0){ KD.wardT=5; toast('파티가 필요해요',2000); sfx('nope'); } return dmg*0.04;
 }
 /* the heal lock: only the royal potion works while a kingdom boss is alive */
@@ -5364,9 +5366,11 @@ function kdTick(dt){
 /* the kingdom is a save point: you wake up at the palace entrance, with your progress */
 function kdSavePos(){ var f=S.flags; S.map='palace'; S.tx=21.5; S.ty=32.5; S.face=3; }
 /* ===== 시련의 기억 (the memory of the trials): after the ending, the three gate guards of the palace can be fought again, together with the party =====
-   Entering the palace asks once. "Yes" walks into the 설인 왕's hall as it was; the others of the party standing in the palace are asked too.
-   The guards, keys, gates and the royal potions behave exactly like the first time (the party's shared kingdom room keeps everything in sync). */
-var KMEM_MAPS={kh1:1,kh2:1,kh3:1};
+   Entering the palace asks ONCE. "Yes" walks into the 설인 왕's hall; after that nothing asks again: every guard that falls opens the way and, a few seconds
+   later, takes everybody on to the next hall by itself (설인 왕 → 파라오 아몬 → 이그니스 → the last fight, the fusion 「종말의 그림자」 → back to the palace).
+   No keys to carry. The fusion is fought through its shield and then falls for good: the dragon flight and the ending film are NOT replayed (so the towns stay as they are).
+   The others of the party standing in the palace are asked once each (a second friend walking in does not ask again). */
+var KMEM_MAPS={kh1:1,kh2:1,kh3:1,ktop:1};
 function kdMemClean(){ ['k_gate1','k_gate2','k_gate3'].forEach(function(k){ if(S.inv[k]) delete S.inv[k]; }); }
 /* called by loadMap before a map is built: leaving the memory rooms ends the memory */
 function kdMemReset(id){ if(S.flags.kmem&&!KMEM_MAPS[id]){ S.flags.kmem=0; G.kmemSkip=(id==='palace'); kdMemClean(); } }
@@ -5377,10 +5381,10 @@ function kdMemOnLoad(m){
 }
 function kdMemAsk(who){
   if(G.mode!=='play'||!G.m||G.m.id!=='palace'||!S.flags.kingEnd||S.flags.kmem) return false;
-  var L=[];
+  G.kmemAskT=G.t; var L=[];
   if(who) L.push('「'+who+'」님이 시련의 기억에 들어갔어요.');
   L.push('왕궁 깊은 곳에서 그날의 시련이 어렴풋이 되살아난다…');
-  L.push('시련의 기억에 다시 입장하겠습니까?\n(설인 왕 → 파라오 아몬 → 이그니스를 다시 상대해요.\n파티원과 함께 입장하면 같이 싸울 수 있어요!)'+(kdSolo()?'\n(혼자서는 왕궁의 결계 때문에 보스에게 피해를 거의 줄 수 없어요)':''));
+  L.push('시련의 기억에 다시 입장하겠습니까?\n(설인 왕 → 파라오 아몬 → 이그니스 → 융합체 「종말의 그림자」까지 이어서 상대해요.\n파티원과 함께 입장하면 같이 싸울 수 있어요!)'+'\n(보스를 쓰러뜨리면 다음 홀로 저절로 이어져요)');
   L.push({ask:[['입장한다',[{fn:function(){ kdMemEnter(!who); }}]],['그만둔다',['(기억이 조용히 흩어졌다)']]]});
   runScript(L); return true;
 }
@@ -5391,8 +5395,16 @@ function kdMemEnter(announce){
 }
 /* a friend went in: everybody else standing in the palace is asked too (it keeps trying for a while if they are busy talking or fighting) */
 function kdMemPeer(pr,m){
+  if(G.kmemAskT!==undefined&&G.t-G.kmemAskT<45) return; /* already asked a moment ago: never twice */
   var nm=cleanText(String(m.n||(pr&&pr.n)||'파티원'),8)||'파티원', until=G.t+25;
   kdQueue(0.4,function(){ if(G.t>until||!G.m||G.m.id!=='palace'||!S.flags.kingEnd||S.flags.kmem) return true; if(G.mode!=='play') return false; kdMemAsk(nm); return true; });
+}
+/* a guard of the memory is down (not the last one): the gate swings open and a few seconds later everybody is carried on to the next hall */
+var KMEM_NEXT={k_yeti:['kh2',2.5,9.5,2,'시련이 이어져요… 잠시 뒤 다음 홀로 가요'],k_pharaoh:['kh3',2.5,9.5,2,'시련이 이어져요… 잠시 뒤 다음 홀로 가요'],k_drake:['ktop',17.5,19.5,3,'마지막 시련이 이어져요… 잠시 뒤 종말의 방으로 가요']};
+function kdMemNext(e,n){
+  var nx=KMEM_NEXT[e.k], m=G.m; if(!nx||!S.flags.kmem||!m) return; var t=n&&m.gate&&m.gate[n]; if(t) kdOpenGate(m,n,t);
+  toast(nx[4],4200); var from=m.id;
+  kdQueue(5,function(){ if(!S.flags.kmem||!G.m||G.m.id!==from) return true; if(G.mode!=='play'||G.boss) return false; warpTo(nx[0],nx[1],nx[2],nx[3]); return true; });
 }
 /* the last guard of the memory is down: the memory fades and everybody goes back to the palace */
 function kdMemDone(){
@@ -6827,7 +6839,7 @@ function dbgReach(sx,sy){
   return seen;
 }
 window.__dbg={overview:dbgOverview,reach:dbgReach};
-Object.assign(window.__rpg,{sxApply:sxApply,sxHit:sxHit,sxHas:sxHas,SX_DEF:SX_DEF,belosSprite:belosSprite,MS_NEED:MS_NEED,jobEq:jobEq,jobToggleEquip:jobToggleEquip,kdRebuildStage:kdRebuildStage,rbElapsed:rbElapsed,rbWorkerAt:rbWorkerAt,rbTick:rbTick,RB:RB,kdMemAsk:kdMemAsk,kdMemEnter:kdMemEnter,kdMemDone:kdMemDone,KMEM_MAPS:KMEM_MAPS,kdQueue:kdQueue,KD:KD,isDia:isDia,getVW:function(){return vw;},getVH:function(){return vh;},rainbowSprite:rainbowSprite,KD:KD,KCL:KCL,kdOpen:kdOpen,kdMid:kdMid,kdInst:kdInst,kdSolo:kdSolo,kdMobsLeft:kdMobsLeft,kdHeraldScene:kdHeraldScene,kdEnterPalace:kdEnterPalace,talkCaptain:talkCaptain,talkKing:talkKing,kdFuse:kdFuse,kdOnKing:kdOnKing,kdBossStart:kdBossStart,kdBossEnd:kdBossEnd,kdFinaleStart:kdFinaleStart,kdFinaleEnd:kdFinaleEnd,getFN:function(){ return FN; },climbPlayer:climbPlayer,kdTopRow:kdTopRow,kdThrowTry:kdThrowTry,kdShielded:kdShielded,kdShieldBreak:kdShieldBreak,townPortals:townPortals,kdBlock:kdBlock,kdAfterHit:kdAfterHit,kdCanOpen:kdCanOpen,kdOpenGate:kdOpenGate,SPR:SPR,MSPR:MSPR,TILE:TILE,iconCanvas:iconCanvas,BOSS_FLAG:BOSS_FLAG,fusionAI:fusionAI,kdQueue:kdQueue,kdTick:kdTick,retry:retry,took:took});
+Object.assign(window.__rpg,{sxApply:sxApply,sxHit:sxHit,sxHas:sxHas,SX_DEF:SX_DEF,belosSprite:belosSprite,MS_NEED:MS_NEED,jobEq:jobEq,jobToggleEquip:jobToggleEquip,kdRebuildStage:kdRebuildStage,rbElapsed:rbElapsed,rbWorkerAt:rbWorkerAt,rbTick:rbTick,RB:RB,kdMemAsk:kdMemAsk,kdWard:kdWard,kdSolo:kdSolo,kdMemEnter:kdMemEnter,kdMemDone:kdMemDone,KMEM_MAPS:KMEM_MAPS,kdQueue:kdQueue,KD:KD,isDia:isDia,getVW:function(){return vw;},getVH:function(){return vh;},rainbowSprite:rainbowSprite,KD:KD,KCL:KCL,kdOpen:kdOpen,kdMid:kdMid,kdInst:kdInst,kdSolo:kdSolo,kdMobsLeft:kdMobsLeft,kdHeraldScene:kdHeraldScene,kdEnterPalace:kdEnterPalace,talkCaptain:talkCaptain,talkKing:talkKing,kdFuse:kdFuse,kdOnKing:kdOnKing,kdBossStart:kdBossStart,kdBossEnd:kdBossEnd,kdFinaleStart:kdFinaleStart,kdFinaleEnd:kdFinaleEnd,getFN:function(){ return FN; },climbPlayer:climbPlayer,kdTopRow:kdTopRow,kdThrowTry:kdThrowTry,kdShielded:kdShielded,kdShieldBreak:kdShieldBreak,townPortals:townPortals,kdBlock:kdBlock,kdAfterHit:kdAfterHit,kdCanOpen:kdCanOpen,kdOpenGate:kdOpenGate,SPR:SPR,MSPR:MSPR,TILE:TILE,iconCanvas:iconCanvas,BOSS_FLAG:BOSS_FLAG,fusionAI:fusionAI,kdQueue:kdQueue,kdTick:kdTick,retry:retry,took:took});
 
 boot();
 })();
