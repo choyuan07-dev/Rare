@@ -848,6 +848,7 @@ function iconCanvas(id){ if(ICONC[id]) return ICONC[id]; var c=cv(16,16), g=G2(c
 function drawIcon(g,id,it){
   if(drawIconRegion(g,id,it)) return;
   var t=it?it.t:'m';
+  if(t==='w'&&it&&it.uni&&uniqIcon(g,it)) return;
   if(t==='w'&&id==='w_trophy'){ ln(g,'#3b1a58',3,14,13,4,2); ln(g,'#7a3ab8',3,13,12,4,1); ln(g,'#e0b8ff',6,11,13,4,1); rc(g,'#2a1020',2,12,4,3); rc(g,'#ffd23f',2,11,3,1); rc(g,'#ffd23f',5,14,1,1); rc(g,'#ffd23f',4,12,2,1); dt1(g,'#ff4a4a',8,8); dt1(g,'#ffb0b0',8,7); dt1(g,'#fff',13,3); return; }
   if(t==='w'){ var cols={w_stick:['#a8743c','#6b4423',2],w_pipe:['#9aa0ac','#5a5a64',2],w_bat:['#d8a868','#8a5a2e',3],w_ruler:['#ffd23f','#c89a1a',3],w_rainbow:['#ffffff','#7a44d8',3]}[id]||['#aaa','#666',2];
     if(id==='w_rainbow'){ var rb=['#ff4a4a','#ffa63a','#ffe94a','#4acf6a','#4a8aff','#a04aff']; for(var i=0;i<6;i++) ln(g,rb[i],4+i*0.2,12-i*0.2,14-(5-i)*0.0,2+(5-i)*0.0,1); ln(g,'#ff4a4a',5,11,13,3,1); ln(g,'#ffe94a',4,11,12,3,1); ln(g,'#4a8aff',5,12,14,4,1); rc(g,'#ffd23f',2,11,5,2); rc(g,'#7a44d8',2,13,3,2); return; }
@@ -1391,7 +1392,7 @@ function updatePicks(dt){
     if(P.dead||G.mode!=='play') continue;
     if(d<(p.k==='bell'?12:8)&&p.t>0.25){
       if(collectPick(p)){ fxPickup(p); G.picks.splice(i,1); }
-    } else if(p.k!=='bell'&&!p.keep&&p.t>14) G.picks.splice(i,1);
+    } else if(p.k!=='bell'&&!p.keep&&!p.hold&&p.t>14) G.picks.splice(i,1);
   }
 }
 function collectPick(p){
@@ -1603,6 +1604,7 @@ function jobCol(){ var j=jobId(); return j==='sword'?'#9ad0ff':j==='necro'?'#c07
 function fxCol(){
   var id=S&&S.eq&&S.eq.w, w=(id&&ITEMS[id])||{};
   if(id==='w_rainbow'){ var h=(G.t*500)%360|0; return ['hsl('+h+',100%,78%)','hsl('+((h+70)%360)+',100%,62%)']; }
+  if(w.ucol) return w.ucol;
   if(w.fx==='frost') return ['#e8f8ff','#6ac0ff'];
   if(w.fx==='sun') return ['#fff3b0','#ffa020'];
   if(w.fx==='inferno') return ['#ffd070','#ff4a1a'];
@@ -1844,7 +1846,7 @@ function giveKill(k,x,y){
   if(SY.on&&!d.boss&&(P.dead||dist(x,y,me.x,me.y)>SY.rewardRange)) return;
   S.kills[k]=(S.kills[k]||0)+1; gainExp(Math.round(d.exp*partyBonus())); jobKill(!!d.boss); if(d.mid){ if(G.m){ S.flags['mid_'+G.m.id]=1; rezMidKilled(G.m); (G.midAt||(G.midAt={}))[G.m.id]=G.t; } toast('중간 보스를 쓰러뜨렸다! 이제 보스방으로 갈 수 있어요',3000); } else corpseAdd(k,x,y);
   var coin=d.coin?ri(d.coin[0],d.coin[1]):0; if(coin>0) dropCoins(x,y,coin);
-  if(d.boss) bossTrophy(k,x,y);
+  if(d.boss){ bossTrophy(k,x,y); bossUnique(k,x,y); }
   (d.drop||[]).forEach(function(dr){ if(R()<dr[1]){ if(dr[0]==='heart') spawnPick('heart',x,y,0); else spawnPick('item',x,y,1,dr[0]); } });
 }
 function refreshQuest(){ $('qtrack').textContent=trackerText(); }
@@ -2465,7 +2467,7 @@ function bindUi(){
   document.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 }
 /* ===== difficulty: one place to tune how hard the game is ===== */
-var BUILD='r46';
+var BUILD='r50';
 var DIFF={
   hpMin:1.25, hpMax:1.45,   /* ordinary monsters: weak ones get the small number, strong ones the big one */
   atk:1.25,                 /* ordinary monster damage */
@@ -4756,7 +4758,7 @@ function FIN_NPCS(){
 }
 /* ===== the last boss: the Black Curse, grown huge and fused with every boss ===== */
 /* which look the last boss has: 'old' = horns, crown, crystals and gold (the first design); 'curse' = nothing but a noisy black curse (shown to the author first) */
-var FUSION_LOOK='old';
+var FUSION_LOOK='curse';
 function kdFusionArt(){
   if(FUSION_LOOK==='curse'){ kdFusionArtCurse(); return; }
   [['fusion',0],['fusionB',1]].forEach(function(pp){ var back=pp[1];
@@ -6072,6 +6074,49 @@ function buildStyleArt(){
   MSPR.k_yeti=MSPR.yeti; buildSlimeEyes();
   mk2('drake',101,72,westDragon); MSPR.k_drake=MSPR.drake;
 }
+/* ===== 고유검: the later bosses (설인 왕, 아몬드, 이그니스, the 융합체) each have a sword of their own and drop it 1 time in 10 (on top of the 토벌검 「전리품」) =====
+   one per boss (hold at most 1); the memory-of-the-trials fights and the kingdom bosses give a second chance at the same swords.
+   the first five bosses (서성이는 것, 달리던 그림자, 교장 쌤, 벨로스, 검은색의 저주) leave none: their swords stay defined (old:1) only so a bag that already holds one keeps working.
+   ids are 'w_u'+boss (a weapon id travels over the net, see the w_[a-z]{2,9} check in 67_net.js) */
+var UNIQ={rate:0.1};
+var UNIQ_DEF={
+  lurker :{n:'서성임',  boss:'서성이는 것',      atk:30,  c:['#2c3238','#6c7782','#d4dee6'], gd:'#7a8a96', gm:'#d8e8ff', gr:'#222a30', old:1, sh:'long', fx:['#e8f0f8','#9aa8b8']},
+  horse  :{n:'질주',    boss:'달리던 그림자',    atk:38,  c:['#1c1830','#4a3a78','#a894e0'], gd:'#2a2440', gm:'#a07aff', gr:'#15101f', old:1, sh:'wide', fx:['#d8c8ff','#7a5aff']},
+  teacher:{n:'훈육',    boss:'교장 쌤',          atk:46,  c:['#5a3a18','#c8943c','#fff0b8'], gd:'#7a5a2a', gm:'#ff5a4a', gr:'#3a2410', old:1, sh:'saw',  fx:['#fff0b8','#d8a030']},
+  rainbow:{n:'노란 방', boss:'복도의 군주 벨로스', atk:54, c:['#8a7410','#e8d23a','#fffbc0'], gd:'#c8a428', gm:'#ffffff', gr:'#6a5a10', old:1, sh:'wide', fx:['#fffbc0','#e8d23a']},
+  yeti   :{n:'동토의 심판',boss:'설인 왕',          atk:62,  c:['#2a5a88','#7ac0f0','#f0fbff'], gd:'#cfe8f8', gm:'#7affff', gr:'#24405c', sh:'saw',  fx:['#f0fbff','#6ac0ff']},
+  pharaoh:{n:'영겁의 모래',boss:'아몬드',            atk:70,  c:['#8a6410','#e0b030','#fff2a0'], gd:'#2a9a8a', gm:'#30e0c8', gr:'#4a3410', sh:'long', fx:['#fff2a0','#30d8c0']},
+  drake  :{n:'멸화의 송곳니',boss:'이그니스',       atk:78,  c:['#6a1408','#e8501a','#ffd070'], gd:'#3a1a10', gm:'#ffe040', gr:'#2a1008', sh:'flame',fx:['#ffd070','#ff4a1a']},
+  curse  :{n:'검은 노이즈',boss:'검은색의 저주', atk:90,  c:['#08060c','#2a2a34','#9a9aa8'], gd:'#14121a', gm:'#ff3a4a', gr:'#0a080e', old:1, sh:'noise',fx:['#c8c8d8','#ff2a4a']},
+  fusion :{n:'종언의 그림자',boss:'융합체 「종말의 그림자」', atk:104, c:['#14081e','#6a2a9a','#f0c8ff'], gd:'#1a1a22', gm:'#ff3a3a', gr:'#0e0814', sh:'noise',fx:['#ffd8f0','#9a3aff']}
+};
+/* the kingdom's bosses (and their memory versions) leave the same swords as the first meeting with them; the first five bosses leave none */
+var UNIQ_OF={yeti:'yeti',pharaoh:'pharaoh',drake:'drake',k_yeti:'yeti',k_pharaoh:'pharaoh',k_drake:'drake',fusion:'fusion'};
+Object.keys(UNIQ_DEF).forEach(function(k){
+  var u=UNIQ_DEF[k], id='w_u'+k;
+  ITEMS[id]={n:'고유검 「'+u.n+'」',t:'w',atk:u.atk,price:0,uni:k,ucol:u.fx,d:u.old?('고유 무기. 이제는 더 나오지 않아요. 공격 +'+u.atk+'. 한 자루만 가질 수 있어요.'):('고유 무기. '+u.boss+'을(를) 쓰러뜨리면 10분의 1 확률로 나와요. 공격 +'+u.atk+'. 한 자루만 가질 수 있어요.')};
+  ITEM_CAP[id]=1; KLEGEND[id]=1; /* one each; and the kingdom's shield trick never throws it away */
+});
+function uniqId(k){ var b=UNIQ_OF[k]; return b?'w_u'+b:null; }
+/* a boss kills: 1 time in 10 its sword falls (the last fights end in a film or a warp, so those go straight into the bag) */
+function bossUnique(k,x,y){
+  var id=uniqId(k); if(!id||!ITEMS[id]) return; if(R()>=UNIQ.rate) return;
+  if((S.inv[id]|0)>=1){ toast(ITEMS[id].n+'이(가) 나왔지만 이미 가지고 있어요',3000); return; }
+  var direct=!!(EN[k]&&EN[k].kingdom);
+  if(direct){ addItem(id,1); refreshHud(); fxRing(x,y,4,26,0.5,'#ffd23f',2); sfx('chest'); toast('보스가 '+ITEMS[id].n+'을(를) 남겼어요! 가방에 들어갔어요',4200); return; }
+  var tp=spawnPick('item',x+(R()<0.5?-10:10),y-10,1,id); tp.hold=1; fxRing(x,y,4,26,0.5,'#ffd23f',2); sfx('chest'); toast('보스가 '+ITEMS[id].n+'을(를) 떨어뜨렸어요!',3200);
+}
+/* the picture: a diagonal blade with a guard, grip and gem, each boss in its own colours and silhouette */
+function uniqIcon(g,it){
+  var u=UNIQ_DEF[it.uni]; if(!u) return false; var c=u.c, sh=u.sh;
+  ln(g,c[0],6,10,13,3,sh==='wide'?3:2); if(sh==='long') ln(g,c[0],12,4,14,2,2);
+  ln(g,c[1],6,10,12,4,1); ln(g,c[2],7,9,13,3,1); dt1(g,c[2],14,2);
+  if(sh==='saw'){ for(var i=0;i<4;i++) dt1(g,c[0],8+i*1.6|0,12-i*1.6|0); }
+  if(sh==='flame'){ dt1(g,'#ffd23f',9,5); dt1(g,'#ff8a2a',11,7); dt1(g,'#ffd23f',13,6); dt1(g,'#ff4a1a',10,3); }
+  if(sh==='noise'){ dt1(g,'#ff3a4a',8,6); dt1(g,'#3a5aff',12,6); dt1(g,'#ff3a4a',12,2); dt1(g,'#3a5aff',9,10); dt1(g,'#e0e0ee',11,5); dt1(g,'#08060c',10,7); }
+  ln(g,u.gd,4,8,8,12,2); ln(g,u.gr,4,12,2,14,2); rc(g,u.gd,1,14,2,2); dt1(g,u.gm,6,10);
+  return true;
+}
 /* ===== names are accounts: one saved character per name, autosave, backup code, name in the story ===== */
 var NAMES_KEY='jonghyun_rpg_names', SLOT_PRE='jonghyun_rpg_u_', OLD_SAVE_KEY='jonghyun_rpg_v1', MIG_KEY='jonghyun_rpg_mig', DID_KEY='jonghyun_rpg_did', BAN_KEY='jonghyun_rpg_bans';
 var MEMDB={names:[],slots:{},did:'',bans:null}, RESERVED=['개발자','운영자','관리자','gm','admin','system','시스템'];
@@ -6951,7 +6996,7 @@ function boot(){
   relayInit(); adminForgetOldBans();
   if(!window.__NOLOOP) requestAnimationFrame(frame);
 }
-window.__rpg={gfSend:gfSend,GF:GF,gfOk:gfOk,iconFor:iconFor,giveKill:giveKill,collectPick:collectPick,bossTrophy:bossTrophy,TROPHY:TROPHY,ITEM_CAP:ITEM_CAP,openForge:openForge,closeForge:closeForge,forgeStart:forgeStart,FG:FG,ENH:ENH,talkSmith:talkSmith,enhTry:enhTry,GUARD_PRICE:GUARD_PRICE,buyGuard:buyGuard,renderForge:renderForge,enhLv:enhLv,enhCost:enhCost,enhRate:enhRate,enhAtkOf:enhAtkOf,itemName:itemName,renderMenu:renderMenu,corpseAdd:corpseAdd,pwVerify:pwVerify,pwSet:pwSet,lookStr:lookStr,jongSprite:jongSprite,JOB_SPOTS:JOB_SPOTS,explode:explode,fxSet:function(v){FXQ=v;},fxGet:function(){return FXQ;},fxHit:fxHit,fxBoom:fxBoom,fxBossDeath:fxBossDeath,fxLevelUp:fxLevelUp,fxRoar:fxRoar,fxHurt:fxHurt,fxDeath:fxDeath,portalEnter:portalEnter,adminBanName:adminBanName,runScript:runScript,talkMom:talkMom,toTitle:toTitle,pnx:pnx,PN:PN,nameKey:nameKey,loadSlot:loadSlot,saveSlot:saveSlot,nameIndex:nameIndex,titleSync:titleSync,backupMake:backupMake,backupParse:backupParse,adminKickSend:adminKickSend,adminSig:adminSig,kickStr:kickStr,recStr:recStr,nameKey:nameKey,adminUnbanAll:adminUnbanAll,ADM:ADM,entryBan:entryBan,adminBanPeer:adminBanPeer,adminForgetOldBans:adminForgetOldBans,devSetJob:devSetJob,myDid:myDid,saveGame:saveGame,PT:PT,ptInvite:ptInvite,ptAccept:ptAccept,ptDecline:ptDecline,ptLeave:ptLeave,ptKick:ptKick,ptMembers:ptMembers,partySize:partySize,partyBonus:partyBonus,ptLeader:ptLeader,jobPlaceMasters:jobPlaceMasters,JOB_SPOTS:JOB_SPOTS,JOBS:JOBS,JB:JB,jobAdvance:jobAdvance,jobSkill:jobSkill,jobMasterTalk:jobMasterTalk,msLv:msLv,masteryGain:masteryGain,jobId:jobId,summon:summon,arenaPos:arenaPos,foreignZone:foreignZone,SY:SY,syPlayers:syPlayers,updateEnemy:updateEnemy,Net:Net,REGION:REGION,netInput:netInput,netPanelGo:netPanelGo,openChat:openChat,sendChat:sendChat,doEmote:doEmote,G:G,P:P,get S(){ return S; },set S(v){ S=v; },step:step,render:render,loadMap:loadMap,buildMap:buildMap,mkEnemy:mkEnemy,newGame:newGame,newSave:newSave,stats:stats,startGame:startGame,hurtEnemy:hurtEnemy,killEnemy:killEnemy,solidT:solidT,moveBox:moveBox,tpx:tpx,runScript:runScript,openMenu:openMenu,openShop:openShop,bossAI:bossAI,startBoss:startBoss,gainExp:gainExp,saveGame:saveGame,continueGame:continueGame,addItem:addItem,computeSolid:computeSolid,refreshHud:refreshHud,EN:EN,ITEMS:ITEMS,MAPDEF:MAPDEF,resize:resize,press:press,release:release,stick:stick,warpTo:warpTo,unlockDoor:unlockDoor,hurtPlayer:hurtPlayer,doAttack:doAttack,doSub:doSub,doSpin:doSpin,equipItem:equipItem,useItem:useItem,setBossBar:setBossBar,findInteract:findInteract,talkChief:talkChief,toTitle:toTitle,startIntro:startIntro,endIntro:endIntro,renderIntro:renderIntro,IN:IN,subOwned:subOwned,computeGuide:computeGuide,trackKey:trackKey,autoTarget:autoTarget,jongSprite:jongSprite,towerDoor:towerDoor,startEnding:startEnding,endMemory:endMemory,rainbowSprite:rainbowSprite,SPR:SPR,MSPR:MSPR,midAlive:midAlive,midPlan:midPlan,MID_DEF:MID_DEF,MAXLV:MAXLV,expNeed:expNeed};
+window.__rpg={gfSend:gfSend,GF:GF,gfOk:gfOk,iconFor:iconFor,giveKill:giveKill,collectPick:collectPick,bossTrophy:bossTrophy,bossUnique:bossUnique,updatePicks:updatePicks,fxCol:fxCol,KLEGEND:KLEGEND,UNIQ:UNIQ,UNIQ_DEF:UNIQ_DEF,uniqId:uniqId,TROPHY:TROPHY,ITEM_CAP:ITEM_CAP,openForge:openForge,closeForge:closeForge,forgeStart:forgeStart,FG:FG,ENH:ENH,talkSmith:talkSmith,enhTry:enhTry,GUARD_PRICE:GUARD_PRICE,buyGuard:buyGuard,renderForge:renderForge,enhLv:enhLv,enhCost:enhCost,enhRate:enhRate,enhAtkOf:enhAtkOf,itemName:itemName,renderMenu:renderMenu,corpseAdd:corpseAdd,pwVerify:pwVerify,pwSet:pwSet,lookStr:lookStr,jongSprite:jongSprite,JOB_SPOTS:JOB_SPOTS,explode:explode,fxSet:function(v){FXQ=v;},fxGet:function(){return FXQ;},fxHit:fxHit,fxBoom:fxBoom,fxBossDeath:fxBossDeath,fxLevelUp:fxLevelUp,fxRoar:fxRoar,fxHurt:fxHurt,fxDeath:fxDeath,portalEnter:portalEnter,adminBanName:adminBanName,runScript:runScript,talkMom:talkMom,toTitle:toTitle,pnx:pnx,PN:PN,nameKey:nameKey,loadSlot:loadSlot,saveSlot:saveSlot,nameIndex:nameIndex,titleSync:titleSync,backupMake:backupMake,backupParse:backupParse,adminKickSend:adminKickSend,adminSig:adminSig,kickStr:kickStr,recStr:recStr,nameKey:nameKey,adminUnbanAll:adminUnbanAll,ADM:ADM,entryBan:entryBan,adminBanPeer:adminBanPeer,adminForgetOldBans:adminForgetOldBans,devSetJob:devSetJob,myDid:myDid,saveGame:saveGame,PT:PT,ptInvite:ptInvite,ptAccept:ptAccept,ptDecline:ptDecline,ptLeave:ptLeave,ptKick:ptKick,ptMembers:ptMembers,partySize:partySize,partyBonus:partyBonus,ptLeader:ptLeader,jobPlaceMasters:jobPlaceMasters,JOB_SPOTS:JOB_SPOTS,JOBS:JOBS,JB:JB,jobAdvance:jobAdvance,jobSkill:jobSkill,jobMasterTalk:jobMasterTalk,msLv:msLv,masteryGain:masteryGain,jobId:jobId,summon:summon,arenaPos:arenaPos,foreignZone:foreignZone,SY:SY,syPlayers:syPlayers,updateEnemy:updateEnemy,Net:Net,REGION:REGION,netInput:netInput,netPanelGo:netPanelGo,openChat:openChat,sendChat:sendChat,doEmote:doEmote,G:G,P:P,get S(){ return S; },set S(v){ S=v; },step:step,render:render,loadMap:loadMap,buildMap:buildMap,mkEnemy:mkEnemy,newGame:newGame,newSave:newSave,stats:stats,startGame:startGame,hurtEnemy:hurtEnemy,killEnemy:killEnemy,solidT:solidT,moveBox:moveBox,tpx:tpx,runScript:runScript,openMenu:openMenu,openShop:openShop,bossAI:bossAI,startBoss:startBoss,gainExp:gainExp,saveGame:saveGame,continueGame:continueGame,addItem:addItem,computeSolid:computeSolid,refreshHud:refreshHud,EN:EN,ITEMS:ITEMS,MAPDEF:MAPDEF,resize:resize,press:press,release:release,stick:stick,warpTo:warpTo,unlockDoor:unlockDoor,hurtPlayer:hurtPlayer,doAttack:doAttack,doSub:doSub,doSpin:doSpin,equipItem:equipItem,useItem:useItem,setBossBar:setBossBar,findInteract:findInteract,talkChief:talkChief,toTitle:toTitle,startIntro:startIntro,endIntro:endIntro,renderIntro:renderIntro,IN:IN,subOwned:subOwned,computeGuide:computeGuide,trackKey:trackKey,autoTarget:autoTarget,jongSprite:jongSprite,towerDoor:towerDoor,startEnding:startEnding,endMemory:endMemory,rainbowSprite:rainbowSprite,SPR:SPR,MSPR:MSPR,midAlive:midAlive,midPlan:midPlan,MID_DEF:MID_DEF,MAXLV:MAXLV,expNeed:expNeed};
 /* debugging helpers used by the tests */
 function dbgOverview(id,scale){
   var m=G.m; scale=scale||1; var c=cv(m.w*T,m.h*T), g=G2(c);
